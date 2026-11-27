@@ -1469,7 +1469,7 @@ function updateFireworks(dt) {
 }
 
 // ================= WAVES =================
-const HPA = 0.2, HPB = 0.04, WAVE_GAP = 35;
+const HPA = 0.2, HPB = 0.04, WAVE_GAP = 20;
 const hpScale = w => 1 + HPA * (w - 1) + HPB * (w - 1) * (w - 1);
 const SPECIAL = { 5: [['boss', 1]], 10: [['bull', 1]], 13: [['boss', 1]], 15: [['witch', 3]], 18: [['boss', 1]], 20: [['boss', 2], ['witch', 1]] };
 function makeWave(w) {
@@ -1953,7 +1953,7 @@ const I18N = {
     how1: '<b>Build</b>Pick a tower at the bottom, then tap a glowing tile beside the road.',
     how2: '<b>Upgrade</b>Tap a tower to upgrade it, sell it, or change which enemy it aims at.',
     how3: '<b>Spells</b>Tap a spell, then tap the map. Spells cost gold and need time to recharge.',
-    how4: '<b>Gold</b>Enemies drop coins. Every wave you clear pays a bonus and repairs the castle by 5. A new wave comes 35 s after the last one finishes arriving — call it early for extra gold.',
+    how4: '<b>Gold</b>Enemies drop coins. Every wave you clear pays a bonus and repairs the castle by 5. A new wave comes 20 s after the last one finishes arriving — call it early for extra gold.',
     how5: '<b>View</b>Drag to spin · pinch or scroll to zoom · two fingers or right-drag to move around.',
     easy: 'Easy', normal: 'Normal', hard: 'Hard', play: 'Play', codexOpen: '📖 Codex',
     keys: 'Keys: 1–5 towers · Z X C V spells · Space pause · F speed · N next wave · B codex · Q/E spin · WASD move',
@@ -2007,7 +2007,7 @@ const I18N = {
     how1: '<b>建造</b>先點下方的防禦塔，再點道路旁邊發光的格子。',
     how2: '<b>升級</b>點一下防禦塔，可以升級、賣掉，或改變它優先攻擊的敵人。',
     how3: '<b>法術</b>點法術，再點地圖施放。法術要花金幣，用完需要時間冷卻。',
-    how4: '<b>金幣</b>打倒敵人會掉金幣。每清完一波有獎勵金幣，城堡回復 5 血。一波怪全部出場後 35 秒就來下一波，提早開始還能多拿金幣。',
+    how4: '<b>金幣</b>打倒敵人會掉金幣。每清完一波有獎勵金幣，城堡回復 5 血。一波怪全部出場後 20 秒就來下一波，提早開始還能多拿金幣。',
     how5: '<b>視角</b>拖曳可旋轉 · 雙指捏合或滾輪縮放 · 雙指拖曳或滑鼠右鍵拖曳可移動畫面。',
     easy: '簡單', normal: '普通', hard: '困難', play: '開始遊戲', codexOpen: '📖 圖鑑',
     keys: '按鍵：1–5 防禦塔 · Z X C V 法術 · 空白鍵 暫停 · F 速度 · N 下一波 · B 圖鑑 · Q/E 旋轉 · WASD 移動',
