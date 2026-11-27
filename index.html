@@ -104,6 +104,7 @@ body.playing .ui.hide{display:none!important}
 .lang button{padding:.3em .55em;border-radius:7px;font-weight:800;font-size:.8em;opacity:.65}
 .lang button.on{background:rgba(255,210,58,.22);opacity:1;color:var(--gold)}
 #bMenuCodex{margin-top:.5em}
+.snd{display:flex;gap:.4em;margin:0 0 .7em}.snd button{flex:1;padding:.5em;border-radius:9px;background:rgba(255,255,255,.08);font-weight:800;border:1.5px solid transparent;opacity:.6}.snd button.on{border-color:rgba(120,220,140,.7);opacity:1}
 #codex .card{width:min(48em,100%);text-align:left;padding:1em}
 .cx-hd{display:flex;align-items:center;gap:.6em;margin-bottom:.6em}
 .cx-hd .logo2{margin:0;font-size:1.6em}
@@ -144,7 +145,7 @@ body.playing .ui.hide{display:none!important}
 <div class="r"><i class="ic cas"></i><span class="l" data-i18n="hudCastle">Castle</span><span class="bar"><span id="hb"></span></span><span id="hh">100</span></div>
 <div class="r"><i class="ic sk"></i><span class="l" data-i18n="hudDefeated">Defeated</span><span class="v" id="hk">0</span></div>
 </div>
-<div id="tr" class="ui"><div class="row"><button id="bLang" class="ib panel" data-i18n-title="tLang">中</button><button id="bSpeed" class="ib panel" data-i18n-title="tSpeed">1×</button><button id="bPause" class="ib panel" data-i18n-title="tPause">❚❚</button></div><button id="bWave" class="panel"></button></div>
+<div id="tr" class="ui"><div class="row"><button id="bSound" class="ib panel" data-i18n-title="tSound">🔊</button><button id="bLang" class="ib panel" data-i18n-title="tLang">中</button><button id="bSpeed" class="ib panel" data-i18n-title="tSpeed">1×</button><button id="bPause" class="ib panel" data-i18n-title="tPause">❚❚</button></div><button id="bWave" class="panel"></button></div>
 <div id="camb" class="ui panel"><button class="ib" data-c="zin" data-i18n-title="tZoomIn">＋</button><button class="ib" data-c="zout" data-i18n-title="tZoomOut">－</button><button class="ib" data-c="rl" data-i18n-title="tSpinL">⟲</button><button class="ib" data-c="rr" data-i18n-title="tSpinR">⟳</button><button class="ib" data-c="home" data-i18n-title="tHome">⌂</button></div>
 <div id="bar" class="ui"><div id="towersBar" class="panel"></div><div id="spellsBar" class="panel"></div></div>
 <button id="bCodex" class="ui panel" data-i18n-title="codexTitle"><span class="gl">📖</span><span class="nm" data-i18n="codex">Codex</span></button>
@@ -163,11 +164,12 @@ body.playing .ui.hide{display:none!important}
 <li data-i18n-html="how5"><b>View</b>Drag to spin · pinch or scroll to zoom · two fingers or right-drag to move around.</li>
 </ul>
 <div class="diff"><button data-d="easy" data-i18n="easy">Easy</button><button data-d="normal" class="on" data-i18n="normal">Normal</button><button data-d="hard" data-i18n="hard">Hard</button></div>
+<div class="snd"><button data-snd="music">🎵</button><button data-snd="sfx">🔊</button></div>
 <button id="bPlay" class="big" data-i18n="play">Play</button>
 <button id="bMenuCodex" class="sec" data-i18n="codexOpen">📖 Codex</button>
 <div class="keys" data-i18n="keys">Keys: 1–5 towers · Z X C V spells · Space pause · F speed · N next wave · Q/E spin · WASD move</div>
 </div></div>
-<div id="pausem" class="ov"><div class="card panel"><div class="logo2" data-i18n="paused">Paused</div><div class="row2"><button id="bResume" class="big" data-i18n="resume">Resume</button><button id="bRestart" class="sec" data-i18n="restart">Restart</button><button id="bQuit" class="sec" data-i18n="quit">Quit to menu</button></div></div></div>
+<div id="pausem" class="ov"><div class="card panel"><div class="logo2" data-i18n="paused">Paused</div><div class="snd"><button data-snd="music">🎵</button><button data-snd="sfx">🔊</button></div><div class="row2"><button id="bResume" class="big" data-i18n="resume">Resume</button><button id="bRestart" class="sec" data-i18n="restart">Restart</button><button id="bQuit" class="sec" data-i18n="quit">Quit to menu</button></div></div></div>
 <div id="end" class="ov"><div class="card panel"><div id="endT" class="logo2">Victory!</div><div id="stars"></div><div id="endS" class="stats"></div><div class="row2"><button id="bAgain" class="big" data-i18n="again">Play again</button><button id="bMenu" class="sec" data-i18n="menu">Menu</button></div></div></div>
 <div id="codex" class="ov"><div class="card panel"><div class="cx-hd"><div class="logo2" data-i18n="codexT">Codex</div><button id="cxClose" class="cx-x">✕</button></div><div class="tabs"><button data-t="enemies" data-i18n="tabEnemies">Enemies</button><button data-t="towers" data-i18n="tabTowers">Towers</button><button data-t="spells" data-i18n="tabSpells">Spells</button></div><div id="cxList" class="cx-list"></div><div id="cxNote" class="cx-note"></div></div></div>
 <div id="fade"></div>
@@ -848,7 +850,7 @@ const TYPES = ['arrow', 'cannon', 'frost', 'lightning', 'flame'];
 const DEF = {
   arrow: { cost: [55, 65, 110], range: [5.6, 6.3, 7.1], rate: [0.8, 0.6, 0.45], dmg: [15, 25, 40], air: true },
   cannon: { cost: [90, 100, 160], range: [6.2, 6.8, 7.5], rate: [2.3, 2.0, 1.7], dmg: [34, 56, 90], splash: [1.7, 2.0, 2.4], air: false },
-  frost: { cost: [70, 80, 130], range: [5.2, 5.7, 6.3], rate: [1.1, 0.9, 0.75], dmg: [7, 12, 18], slow: [0.42, 0.52, 0.62], air: true },
+  frost: { cost: [70, 80, 130], range: [5.2, 5.7, 6.3], rate: [1.1, 0.9, 0.75], dmg: [7, 12, 18], slow: [0.42, 0.52, 0.62], splash: [1.6, 1.9, 2.3], air: true },
   lightning: { cost: [120, 130, 190], range: [5.6, 6.2, 6.9], rate: [1.7, 1.4, 1.1], dmg: [30, 45, 68], chain: [2, 3, 5], air: true },
   flame: { cost: [100, 110, 170], range: [3.7, 4.1, 4.6], dps: [36, 58, 92], air: false },
 };
@@ -1089,6 +1091,7 @@ function explosion(x, y, z, r, p = 1) {
   for (let i = 0; i < 9 * p; i++) smoke.spawn(x + rnd(-r, r) * 0.5, y + rnd(0.2, 0.8), z + rnd(-r, r) * 0.5, rnd(-0.6, 0.6), rnd(0.8, 2.2), rnd(-0.6, 0.6), rnd(1.2, 2.2), rnd(0.3, 0.5), rnd(1.0, 1.6) * Math.max(1, r * 0.7), DSMOKE, DSMOKE2, -0.3, 0.9, 0, 0.6);
   for (let i = 0; i < 8 * p; i++) { const a = rand() * TAU, s = rnd(1.5, 4.5), c = rgb(hpick(PAL.dirt, i, 0, 0)); debris.spawn(x, y + 0.2, z, Math.cos(a) * s, rnd(3, 7), Math.sin(a) * s, rnd(1, 1.8), rnd(0.1, 0.18), rnd(0.1, 0.18), c, c, 16, 0.2, 0.35, 8, 1); }
   flash(x, y + 1, z, 0xffa040, 45 * p); addShake(0.35 * p, x, z);
+  sfx(p >= 1.8 ? 'bigBoom' : 'boom', x, z, Math.min(1, 0.45 + p * 0.3));
 }
 function bolt(ax, ay, az, bx, by, bz, w) {
   const dx = bx - ax, dy = by - ay, dz = bz - az, L = Math.hypot(dx, dy, dz), n = Math.max(2, Math.ceil(L / 0.45));
@@ -1127,15 +1130,44 @@ function spawnEnemy(type, at) {
     type, d, vis, mat: vis.mat, root: vis.root, alive: true, s: at ? at.s : 0.3, off: at && at.off !== undefined ? at.off : (d.fly ? rnd(-0.5, 0.5) : rnd(-0.65, 0.65)) * (d.big ? 0.2 : 1),
     hp: d.hp * hpm, maxHp: d.hp * hpm, frozenT: 0, wave: w, speed: d.speed * rnd(0.93, 1.07), phase: rnd(0, TAU), yaw: 0, flash: 0, slowT: 0, slowA: 0, burnT: 0, burnD: 0, lastHit: -9,
     x: 0, y: GROUND, z: 0, fly: d.fly, alt: d.fly ? rnd(3.0, 3.6) : 0, stepSign: 1, barH: vis.rig.height + 0.28, cy: vis.rig.height * 0.5, barW: d.barW,
-    immune: !!d.immune, rise: at && at.rise ? at.rise : 0, sumT: type === 'witch' ? 10 : 0, cast: 0,
+    immune: !!d.immune, rise: at && at.rise ? at.rise : 0, sumT: type === 'witch' ? 10 : 0, smashT: 10, cast: 0,
   };
   if (e.fly) { e.barH = 0.55; e.cy = 0; }
   placeEnemy(e, 0); enemies.push(e);
   if (at) return e;
   const p = world.portal;
   for (let i = 0; i < (d.big ? 40 : 8); i++) glow.spawn(p[0], GROUND + rnd(0.5, 4.5), p[1] + rnd(-2, 2), rnd(-1, 3), rnd(-0.5, 1.5), rnd(-1, 1), rnd(0.4, 0.8), rnd(0.08, 0.16), 0.02, PURP0, PURP1, 0, 1, 0, 4);
-  if (d.big) { flash(p[0], GROUND + 3, p[1], type === 'bull' ? 0xff5a2a : 0xb05cff, 90); addShake(0.8, p[0], p[1]); if (game.mode === 'demo' && !dir.presim) dir.cue = { type: 'front', target: e }; if (game.mode === 'play') toast(T(type === 'bull' ? 'bullCome' : 'boss'), 'warn'); }
+  if (d.big) { flash(p[0], GROUND + 3, p[1], type === 'bull' ? 0xff5a2a : 0xb05cff, 90); addShake(0.8, p[0], p[1]); if (game.mode === 'demo' && !dir.presim) dir.cue = { type: 'front', target: e }; if (game.mode === 'play') toast(T(type === 'bull' ? 'bullCome' : 'boss'), 'warn'); sfx('bossCome'); }
   return e;
+}
+// ---- Bull Demon King: every 10 s he slams the ground and a shockwave wrecks one tower ----
+const smashes = [];
+const TCOLS = { arrow: [0x5e4027, 0xa0703f, 0x8f8f96], cannon: [0x8f8f96, 0x33353d, 0x6f6f77], frost: [0xe2eef8, 0xb4cfe8, 0x7fdcff], lightning: [0x3d404b, 0xc8743a, 0xb48cff], flame: [0x9a412c, 0xa84a31, 0x2f3036] };
+function bullSmash(e) {
+  // he can only reach towers within 10 tiles; if none are close he slams the empty ground
+  const pool = towers.filter(t => t.build >= 1 && !smashes.some(s => s.t === t) && Math.hypot(t.x - e.x, t.z - e.z) < 10);
+  e.cast = 0.9; addShake(0.5, e.x, e.z); sfx('windup', e.x, e.z);
+  if (!pool.length) return;
+  const t = pool[Math.floor(rand() * pool.length)];
+  for (let i = 0; i < 20; i++) { const a = rand() * TAU; smoke.spawn(e.x + Math.cos(a), GROUND + 0.1, e.z + Math.sin(a), Math.cos(a) * 2, 0.4, Math.sin(a) * 2, 0.8, 0.3, 0.9, DUST, DUST2, 0, 1.5, 0, 0.5); }
+  smashes.push({ t, x0: e.x, z0: e.z, time: 0, T: 0.45 + Math.hypot(t.x - e.x, t.z - e.z) * 0.035 });
+}
+function destroyTower(t) {
+  const i = towers.indexOf(t); if (i < 0) return;
+  towers.splice(i, 1); scene.remove(t.group); t.spot.used = false;
+  refreshBlocked();
+  if (ui.sel === t) selectTower(null);
+  for (let k = 0; k < 70; k++) { const c = rgb(pick(TCOLS[t.type])); debris.spawn(t.x + rnd(-.8, .8), GROUND + rnd(0.2, t.geo.top), t.z + rnd(-.8, .8), rnd(-4, 4), rnd(3, 8), rnd(-4, 4), rnd(1.5, 2.5), rnd(0.15, 0.28), 0.2, c, c, 16, 0.2, 0.35, 8, 1); }
+  explosion(t.x, GROUND + 0.5, t.z, 1.8, 1.6); sfx('smash', t.x, t.z);
+  toast(T('smashed', { name: TNAME[t.type] }), 'warn');
+}
+function updateSmashes(dt) {
+  for (let i = smashes.length - 1; i >= 0; i--) {
+    const S = smashes[i]; S.time += dt; const k = Math.min(1, S.time / S.T), x = lerp(S.x0, S.t.x, k), z = lerp(S.z0, S.t.z, k);
+    for (let j = 0; j < 3; j++) glow.spawn(x + rnd(-.3, .3), GROUND + 0.1, z + rnd(-.3, .3), 0, rnd(0.5, 2), 0, rnd(0.3, 0.6), rnd(0.1, 0.18), 0.03, [1, 0.45, 0.1], [0.5, 0.05, 0]);
+    if (rand() < 0.5) debris.spawn(x, GROUND + 0.1, z, rnd(-1, 1), rnd(2, 4), rnd(-1, 1), 0.8, 0.14, 0.14, rgb(0x6b5a44), null, 14, 0.2, 0.3, 6, 1);
+    if (k >= 1) { smashes.splice(i, 1); if (towers.includes(S.t)) destroyTower(S.t); }
+  }
 }
 function summonSkeletons(e) {
   if (enemies.filter(o => o.alive && o.type === 'skeleton').length >= 36) return;
@@ -1147,7 +1179,7 @@ function summonSkeletons(e) {
     smoke.spawn(k.x, GROUND + 0.2, k.z, 0, 0.5, 0, 1, 0.3, 0.8, DSMOKE, DSMOKE2, -0.2, 0.8, 0, 0.5);
   }
   for (let j = 0; j < 16; j++) { const a = j / 16 * TAU; glow.spawn(e.x + Math.cos(a) * 0.9, GROUND + 0.1, e.z + Math.sin(a) * 0.9, Math.cos(a) * 1.5, 0.6, Math.sin(a) * 1.5, 0.6, 0.1, 0.03, [0.75, 0.35, 1], [0.2, 0.9, 0.3]); }
-  flash(e.x, GROUND + 2, e.z, 0x9a5aff, 25);
+  flash(e.x, GROUND + 2, e.z, 0x9a5aff, 25); sfx('summon', e.x, e.z);
 }
 function placeEnemy(e, dt) {
   const p = pathAt(e.s);
@@ -1184,6 +1216,7 @@ function killEnemy(e) {
   const nc = e.d.reward > 0 ? Math.min(14, 1 + Math.round(e.d.reward / 5)) : 0;
   for (let i = 0; i < nc; i++) coins.spawn(e.x, e.y + e.cy + 0.2, e.z, rnd(-1.6, 1.6), rnd(3.5, 6.5), rnd(-1.6, 1.6), rnd(1.0, 1.5), 1, 1, WHITE, WHITE, 15, 0.1, 0.5, 9, 1);
   if (nc) sparks(e.x, e.y + e.cy, e.z, 5, GOLD0, GOLD1, 2.5);
+  sfx('pop', e.x, e.z); if (nc) sfx('coin', e.x, e.z);
   if (e.d.big) { explosion(e.x, e.y + 1, e.z, 2.6, 2); explosion(e.x + 1, e.y + 2, e.z - 1, 1.6, 1); addShake(1.0, e.x, e.z); }
   else if (e.type === 'brute') addShake(0.2, e.x, e.z);
 }
@@ -1194,6 +1227,7 @@ function updateEnemies(dt) {
     if (e.rise > 0) { e.rise = Math.max(0, e.rise - dt); sp = 0; }
     if (e.cast > 0) e.cast -= dt;
     if (e.type === 'witch' && e.s > 1) { e.sumT -= dt; if (e.sumT <= 0) { e.sumT = 10; summonSkeletons(e); } }
+    if (e.type === 'bull' && e.s > 1) { e.smashT -= dt; if (e.smashT <= 0) { e.smashT = 10; bullSmash(e); } }
     if (e.frozenT > 0) { e.frozenT -= dt; sp = 0; if (rand() < dt * 8) glow.spawn(e.x + rnd(-.3, .3), e.y + e.cy * rnd(0.3, 1.6), e.z + rnd(-.3, .3), 0, 0.2, 0, 0.5, 0.07, 0.02, ICE0, ICE1); }
     e.s += sp * dt;
     if (e.s >= world.endS) { e.alive = false; removeEnemyVis(e); castleHit(e.d.dmg); onEnemyGone(e); continue; }
@@ -1272,25 +1306,16 @@ function fire(t, tg) {
   const L = t.level - 1, Df = DEF[t.type], m = muzzleWorld(t), dist = Math.hypot(tg.x - m.x, tg.y + tg.cy - m.y, tg.z - m.z);
   if (t.type === 'arrow') {
     for (let k = 0; k < (t.level === 3 ? 2 : 1); k++) { const tgt = k === 0 ? tg : (findTarget(t, Df.range[L], tg) || tg); projectiles.push(mkProj('arrow', m.x, m.y + k * 0.15, m.z, tgt, Math.max(0.12, dist / 18), 0.3 + dist * 0.05, Df.dmg[L])); }
-    t.recoil = 1;
+    t.recoil = 1; sfx('arrow', t.x, t.z);
   } else if (t.type === 'cannon') {
     const T = 0.7 + dist * 0.055, pr = predictPos(tg, T), p = mkProj('ball', m.x, m.y, m.z, null, T, 1.6 + dist * 0.28, Df.dmg[L]);
     p.tx = pr.x; p.ty = GROUND + 0.15; p.tz = pr.z; p.splash = Df.splash[L]; projectiles.push(p); t.recoil = 1;
     for (let i = 0; i < 8; i++) glow.spawn(m.x, m.y, m.z, rnd(-1.5, 1.5), rnd(0, 1.5), rnd(-1.5, 1.5), rnd(0.12, 0.25), rnd(0.12, 0.22), 0.05, SPARK0, SPARK1);
     for (let i = 0; i < 5; i++) smoke.spawn(m.x, m.y, m.z, rnd(-0.6, 0.6), rnd(0.3, 1), rnd(-0.6, 0.6), rnd(0.8, 1.4), 0.2, 0.7, LSMOKE, LSMOKE2, -0.2, 1.2, 0, 0.5);
-    flash(m.x, m.y, m.z, 0xffb060, 14); addShake(0.12, t.x, t.z);
+    flash(m.x, m.y, m.z, 0xffb060, 14); addShake(0.12, t.x, t.z); sfx('cannon', t.x, t.z);
   } else if (t.type === 'frost') {
-    // freezing pulse: slows (and lightly hurts) every enemy inside the tower's range
-    const r = Df.range[L];
-    for (const e of enemies) {
-      if (!e.alive || (e.x - t.x) ** 2 + (e.z - t.z) ** 2 > r * r) continue;
-      const s = e.d.big ? Df.slow[L] * 0.5 : Df.slow[L]; e.slowA = e.slowT > 0 ? Math.max(e.slowA, s) : s; e.slowT = 2.4; hurt(e, Df.dmg[L], true);
-      glow.spawn(e.x, e.y + e.cy, e.z, rnd(-1, 1), rnd(0.5, 1.5), rnd(-1, 1), 0.4, 0.09, 0.02, ICE0, ICE1);
-    }
-    const n = 30 + L * 8;
-    for (let i = 0; i < n; i++) { const a = i / n * TAU + rnd(-0.05, 0.05), sp = (r - 0.6) / 0.5; glow.spawn(t.x + Math.cos(a) * 0.6, GROUND + rnd(0.15, 0.45), t.z + Math.sin(a) * 0.6, Math.cos(a) * sp, rnd(0, 0.4), Math.sin(a) * sp, 0.5, rnd(0.1, 0.16), 0.05, ICE0, ICE1, 0, 0, 0, 3); }
-    for (let i = 0; i < 8; i++) glow.spawn(m.x, m.y, m.z, rnd(-1.5, 1.5), rnd(-1.5, 1), rnd(-1.5, 1.5), 0.4, 0.12, 0.02, ICE0, ICE1);
-    flash(t.x, GROUND + 1.5, t.z, 0x9fe8ff, 8); t.pulse = 1;
+    const p = mkProj('ice', m.x, m.y, m.z, tg, Math.max(0.15, dist / 12), 0.5, Df.dmg[L]); p.slow = Df.slow[L]; p.splash = Df.splash[L]; projectiles.push(p); t.pulse = 1;
+    sfx('frostShot', t.x, t.z);
   } else if (t.type === 'lightning') {
     let dmg = Df.dmg[L], cur = tg; const hit = [tg];
     bolt(m.x, m.y, m.z, tg.x, tg.y + tg.cy, tg.z, 1); hurt(tg, dmg); sparks(tg.x, tg.y + tg.cy, tg.z, 6, BOLT_CORE, BOLT_GLOW, 3);
@@ -1300,7 +1325,7 @@ function fire(t, tg) {
       if (!best) break;
       dmg *= 0.8; bolt(cur.x, cur.y + cur.cy, cur.z, best.x, best.y + best.cy, best.z, 0.7); hurt(best, dmg); sparks(best.x, best.y + best.cy, best.z, 4, BOLT_CORE, BOLT_GLOW, 2.5); hit.push(best); cur = best;
     }
-    flash(m.x, m.y, m.z, 0x99bbff, 22); t.pulse = 1;
+    flash(m.x, m.y, m.z, 0x99bbff, 22); t.pulse = 1; sfx('zap', t.x, t.z);
   }
 }
 function updateTower(t, dt) {
@@ -1334,7 +1359,7 @@ function updateTower(t, dt) {
   if (t.type === 'flame') {
     if (rand() < dt * 5) spawnFire(t.x + rnd(-.5, .5), GROUND + t.geo.headY - 0.1, t.z + rnd(-.5, .5), 0, rnd(0.5, 1), 0, rnd(0.08, 0.14), rnd(0.4, 0.7));
     if (tg) {
-      const m = muzzleWorld(t); t.fireAcc += dt * (42 + t.level * 12);
+      const m = muzzleWorld(t); t.fireAcc += dt * (42 + t.level * 12); sfx('flame', t.x, t.z);
       while (t.fireAcc >= 1) { t.fireAcc -= 1; const life = rnd(0.3, 0.42), tx = tg.x + rnd(-.4, .4), tz = tg.z + rnd(-.4, .4), ty = tg.y + tg.cy * 0.8; spawnFire(m.x, m.y, m.z, (tx - m.x) / life * rnd(0.85, 1.1), (ty - m.y) / life + 0.6, (tz - m.z) / life * rnd(0.85, 1.1), rnd(0.13, 0.22) + L * 0.03, life); }
       t.dmgAcc += dt;
       if (t.dmgAcc >= 0.15) { t.dmgAcc -= 0.15; const dd = Df.dps[L] * 0.15; for (const e of enemies) if (e.alive && !e.fly && (e.x - tg.x) ** 2 + (e.z - tg.z) ** 2 < 1.2) { hurt(e, dd, true); e.burnT = 2; e.burnD = Df.dps[L] * 0.2; } }
@@ -1359,9 +1384,12 @@ function impact(p) {
     explosion(p.x, GROUND + 0.1, p.z, p.splash * 0.7, 0.9);
     for (const e of enemies) { if (!e.alive || e.fly) continue; const d = Math.hypot(e.x - p.x, e.z - p.z); if (d < p.splash) hurt(e, p.dmg * (1 - 0.5 * d / p.splash)); }
   } else {
-    const slowIt = (e, f) => { const s = e.d.big ? p.slow * 0.5 : p.slow; e.slowA = e.slowT > 0 ? Math.max(e.slowA, s) : s; e.slowT = 2.2; hurt(e, p.dmg * f); };
-    if (p.tgt && p.tgt.alive) slowIt(p.tgt, 1);
-    if (p.splash) for (const e of enemies) if (e.alive && e !== p.tgt && Math.hypot(e.x - p.x, e.z - p.z) < p.splash) slowIt(e, 0.5);
+    // the shard hits one enemy, then a burst of frost slows everyone around it
+    const slowIt = e => { const s = e.d.big ? p.slow * 0.5 : p.slow; e.slowA = e.slowT > 0 ? Math.max(e.slowA, s) : s; e.slowT = 2.4; };
+    if (p.tgt && p.tgt.alive) { slowIt(p.tgt); hurt(p.tgt, p.dmg); }
+    for (const e of enemies) if (e.alive && e !== p.tgt && Math.hypot(e.x - p.x, e.z - p.z) < p.splash) slowIt(e);
+    const n = 22; for (let i = 0; i < n; i++) { const a = i / n * TAU; glow.spawn(p.x, GROUND + 0.25, p.z, Math.cos(a) * p.splash / 0.35, 0.2, Math.sin(a) * p.splash / 0.35, 0.35, 0.11, 0.04, ICE0, ICE1); }
+    sfx('frostHit', p.x, p.z);
     for (let i = 0; i < 10; i++) glow.spawn(p.x, p.y, p.z, rnd(-2.5, 2.5), rnd(-1, 3), rnd(-2.5, 2.5), rnd(0.3, 0.6), rnd(0.06, 0.12), 0.02, ICE0, ICE1, 6, 0.5, 0, 6);
     for (let i = 0; i < 4; i++) debris.spawn(p.x, p.y, p.z, rnd(-2, 2), rnd(1, 3), rnd(-2, 2), rnd(0.6, 1.0), 0.07, 0.07, [0.75, 0.92, 1], null, 12, 0, 0.3, 8, 1);
   }
@@ -1394,7 +1422,7 @@ function castleHit(dmg) {
   const prevHP = game.castleHP; game.castleHP = Math.max(0, game.castleHP - dmg);
   if (game.mode === 'play') for (const th of [75, 50, 25]) if (prevHP > th && game.castleHP <= th && game.castleHP > 0) toast(T('castleAt', { p: th }), 'warn');
   if (game.mode === 'demo') { game.mult *= game.plan === 'win' ? (1 - dmg * 0.008) : (1 - dmg * 0.002); game.depth += (1.1 - game.depth) * 0.12; }
-  dir.lastCastleHit = game.time;
+  dir.lastCastleHit = game.time; sfx('castleHit');
   const c = world.castle;
   for (let i = 0; i < 8 + dmg; i++) { const v = c.front[Math.floor(rand() * c.front.length)], col = rgb(v[3]); debris.spawn(v[0], v[1], v[2], rnd(-4, -0.5), rnd(2, 6), rnd(-2.5, 2.5), rnd(1.5, 2.5), rnd(0.18, 0.3), 0.25, col, col, 16, 0.2, 0.35, 8, 1); }
   explosion(c.gx - 0.4, GROUND + 1.2, c.gz + rnd(-1, 1), 1.0, 0.6);
@@ -1421,7 +1449,7 @@ function updateFireworks(dt) {
 }
 
 // ================= WAVES =================
-const HPA = 0.3, HPB = 0.07, WAVE_GAP = 35;
+const HPA = 0.2, HPB = 0.04, WAVE_GAP = 35;
 const hpScale = w => 1 + HPA * (w - 1) + HPB * (w - 1) * (w - 1);
 const SPECIAL = { 5: [['boss', 1]], 10: [['bull', 1]], 13: [['boss', 1]], 15: [['witch', 3]], 18: [['boss', 1]], 20: [['boss', 2]] };
 function makeWave(w) {
@@ -1436,13 +1464,18 @@ function makeWave(w) {
   shuffle(groups);
   const q = [];
   for (const g of groups) { for (let i = 0; i < g.k; i++) q.push({ type: g.type, gap: g.gap }); q[q.length - 1].gap = rnd(0.8, 1.4); }
-  let k = 0; for (const [type, n] of SPECIAL[w] || []) for (let i = 0; i < n; i++, k++) q.splice(Math.min(q.length, Math.floor(q.length * (0.45 + k * 0.12)) + k), 0, { type, gap: type === 'witch' ? 3 : 2.5 });
+  // specials: witches arrive one at a time (start, middle, end of the wave); other bosses around the middle
+  let k = 0;
+  for (const [type, n] of SPECIAL[w] || []) for (let i = 0; i < n; i++, k++) {
+    const frac = type === 'witch' ? (n === 1 ? 0.5 : 0.04 + 0.92 * i / (n - 1)) : 0.45 + k * 0.12;
+    q.splice(Math.min(q.length, Math.floor(q.length * frac) + (type === 'witch' ? 0 : k)), 0, { type, gap: type === 'witch' ? 6 : 2.5 });
+  }
   return q;
 }
 function startWave() {
   game.wave++;
   if (game.wave > 1 && game.mode !== 'play') game.gold += 30 + game.wave * 8;
-  if (game.mode === 'play' && !dir.presim) { toast(T(game.wave === MAX_WAVE ? 'finalWave' : 'waveN', { n: game.wave }), game.wave % 5 === 0 || game.wave === MAX_WAVE ? 'warn' : ''); const tip = TIPS[game.wave]; if (tip) setTimeout(() => toast(tip, 'tip'), 2600); }
+  if (game.mode === 'play' && !dir.presim) { sfx('waveStart'); toast(T(game.wave === MAX_WAVE ? 'finalWave' : 'waveN', { n: game.wave }), game.wave % 5 === 0 || game.wave === MAX_WAVE ? 'warn' : ''); const tip = TIPS[game.wave]; if (tip) setTimeout(() => toast(tip, 'tip'), 2600); }
   game.spawnQ = makeWave(game.wave); game.spawnT = 0.6; game.sinceEnd = 0;
   if (game.pend) { game.pend[game.wave] = game.spawnQ.length; game.breakOn = false; }
 }
@@ -1480,11 +1513,11 @@ function onEnemyGone(e) {
 function waveCleared(w) {
   if (game.mode !== 'play' || game.state !== 'play' || game.cleared[w] || w >= MAX_WAVE) return;
   game.cleared[w] = true;
-  const bonus = 50 + w * 20, before = game.castleHP;
+  const bonus = 25 + w * 10, before = game.castleHP;
   game.gold += bonus; game.castleHP = Math.min(100, game.castleHP + 5);
   const healed = Math.round(game.castleHP - before);
   if (healed > 0) { const c = world.castle; for (let i = 0; i < 50; i++) glow.spawn(c.cx + rnd(-4, 4), GROUND + rnd(0, 5), c.cz + rnd(-4, 4), 0, rnd(1, 3), 0, rnd(0.8, 1.3), rnd(0.08, 0.14), 0.02, [0.5, 1, 0.55], GOLD1, -1, 0.5, 0, 4); }
-  toast(T(healed > 0 ? 'waveClearHeal' : 'waveClear', { n: w, g: bonus, h: healed }), 'good');
+  toast(T(healed > 0 ? 'waveClearHeal' : 'waveClear', { n: w, g: bonus, h: healed }), 'good'); sfx('waveClear');
 }
 // ================= AI PLAYER =================
 function aiUpdate(dt) {
@@ -1718,7 +1751,7 @@ function updateBars() {
 }
 
 // ================= PLAYER DEFINITIONS =================
-const DIFF = { easy: { hp: 0.72, gold: 330, label: 'Easy' }, normal: { hp: 1.0, gold: 250, label: 'Normal' }, hard: { hp: 1.8, gold: 200, label: 'Hard' } };
+const DIFF = { easy: { hp: 0.72, gold: 330, label: 'Easy' }, normal: { hp: 1.0, gold: 250, label: 'Normal' }, hard: { hp: 1.3, gold: 200, label: 'Hard' } };
 const TNAME = { arrow: 'Arrow Tower', cannon: 'Cannon', frost: 'Frost Spire', lightning: 'Tesla Coil', flame: 'Dragon Flame' };
 const TSHORT = { arrow: 'Arrow', cannon: 'Cannon', frost: 'Frost', lightning: 'Tesla', flame: 'Flame' };
 const TDESC = { arrow: 'Fast shots · hits flyers', cannon: 'Splash damage · ground only', frost: 'Slows enemies · hits flyers', lightning: 'Zaps jump between enemies', flame: 'Burns groups · short range · ground only' };
@@ -1777,26 +1810,27 @@ function updateMarkers() {
 
 // ================= PLAYER ACTIONS =================
 const meteors = [];
+function noGoldMsg() { toast(T('noGold'), 'warn'); sfx('error'); }
 const SPELL_DMG = { meteor: 380, frost: 110, storm: 150 };
 let immuneToastT = -9;
 function immuneFx(e) {
   for (let i = 0; i < 18; i++) { const a = rand() * TAU; glow.spawn(e.x + Math.cos(a) * 1.2, e.y + rnd(0.3, 3), e.z + Math.sin(a) * 1.2, Math.cos(a) * 1.5, rnd(0.5, 1.5), Math.sin(a) * 1.5, rnd(0.4, 0.7), rnd(0.08, 0.14), 0.02, GOLD0, [1, 0.9, 0.5]); }
-  if (game.time - immuneToastT > 3) { immuneToastT = game.time; toast(T('immune'), 'warn'); }
+  if (game.time - immuneToastT > 3) { immuneToastT = game.time; toast(T('immune'), 'warn'); sfx('immune'); }
 }
 function tryBuild(type, spot) {
   const cost = DEF[type].cost[0];
-  if (game.gold < cost) { toast(T('noGold'), 'warn'); return false; }
+  if (game.gold < cost) { noGoldMsg(); return false; }
   if (!spot || spot.used || spot.blocked) return false;
-  game.gold -= cost; makeTower(type, spot, false);
+  game.gold -= cost; makeTower(type, spot, false); sfx('build', spot.x, spot.z);
   sparks(spot.x, GROUND + 0.5, spot.z, 10, GOLD0, GOLD1, 2.5);
   return true;
 }
 function doUpgrade(t) {
   if (!t || t.level >= 3) return;
   const cost = DEF[t.type].cost[t.level];
-  if (game.gold < cost) { toast(T('noGold'), 'warn'); return; }
+  if (game.gold < cost) { noGoldMsg(); return; }
   if (t.build < 1) return;
-  game.gold -= cost; upgradeTower(t, cost); ui.selKey = null;
+  game.gold -= cost; upgradeTower(t, cost); ui.selKey = null; sfx('upgrade', t.x, t.z);
 }
 function doSell(t) {
   if (!t) return;
@@ -1804,7 +1838,7 @@ function doSell(t) {
   game.gold += refund; scene.remove(t.group); towers.splice(towers.indexOf(t), 1); t.spot.used = false; refreshBlocked();
   for (let i = 0; i < 18; i++) coins.spawn(t.x, GROUND + 1, t.z, rnd(-1.5, 1.5), rnd(3, 6), rnd(-1.5, 1.5), rnd(0.8, 1.2), 1, 1, WHITE, WHITE, 15, 0.1, 0.5, 9, 1);
   for (let i = 0; i < 10; i++) smoke.spawn(t.x + rnd(-.8, .8), GROUND + rnd(0.2, 1.5), t.z + rnd(-.8, .8), rnd(-.6, .6), rnd(0.3, 1), rnd(-.6, .6), rnd(0.8, 1.2), 0.3, 0.8, DUST, DUST2, 0, 1, 0, 0.5);
-  toast(T('refund', { g: refund }), 'good');
+  toast(T('refund', { g: refund }), 'good'); sfx('sell');
   if (ui.sel === t) selectTower(null);
 }
 function cycleMode(t) { if (!t) return; t.mode = MODES[(MODES.indexOf(t.mode) + 1) % MODES.length]; t.target = null; ui.selKey = null; }
@@ -1812,7 +1846,7 @@ function selectTower(t) { ui.sel = t; ui.selKey = null; if (t) { ui.build = null
 function setBuild(type) {
   if (game.state !== 'play') return;
   if (ui.build === type) { ui.build = null; return; }
-  if (game.gold < DEF[type].cost[0]) { toast(T('noGold'), 'warn'); return; }
+  if (game.gold < DEF[type].cost[0]) { noGoldMsg(); return; }
   ui.build = type; ui.spell = null; ui.sel = null;
   if (!freeSpots().length) { toast(T('noSpots'), 'warn'); ui.build = null; }
 }
@@ -1821,27 +1855,27 @@ function setSpell(key) {
   const S = SPELLS[key];
   if (ui.spell === key) { ui.spell = null; return; }
   if (game.spellCD[key] > 0) { toast(T('recharging', { name: S.name }), 'warn'); return; }
-  if (game.gold < S.cost) { toast(T('noGold'), 'warn'); return; }
+  if (game.gold < S.cost) { noGoldMsg(); return; }
   if (S.target) { ui.spell = key; ui.build = null; ui.sel = null; }
   else castSpell(key, 0, 0);
 }
 function castSpell(key, x, z) {
   const S = SPELLS[key];
   if (game.state !== 'play' || game.spellCD[key] > 0) return false;
-  if (game.gold < S.cost) { toast(T('noGold'), 'warn'); return false; }
+  if (game.gold < S.cost) { noGoldMsg(); return false; }
   if (key === 'repair' && game.castleHP >= 100) { toast(T('fullHP')); return false; }
   game.gold -= S.cost; game.spellCD[key] = S.cd; ui.spell = null;
   const pw = Math.pow(hpScale(Math.max(1, game.wave)), 0.85);
   if (key === 'meteor') {
     const m = new THREE.Mesh(meteorGeo, meteorMat); scene.add(m);
-    meteors.push({ m, x, z, sx: x + 9, sy: GROUND + 34, sz: z - 6, t: 0, T: 0.9, dmg: SPELL_DMG.meteor * pw });
+    sfx('meteor'); meteors.push({ m, x, z, sx: x + 9, sy: GROUND + 34, sz: z - 6, t: 0, T: 0.9, dmg: SPELL_DMG.meteor * pw });
     for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; glow.spawn(x + Math.cos(a) * S.r, GROUND + 0.15, z + Math.sin(a) * S.r, 0, 0.05, 0, 0.95, 0.12, 0.08, [1, 0.3, 0.1], [1, 0.1, 0]); }
   } else if (key === 'frost') {
     novaRing.visible = true; novaRing.position.set(x, GROUND + 0.1, z); novaRing.userData.t = 0;
     for (let i = 0; i < 70; i++) { const a = rand() * TAU, s = rnd(3, 8); glow.spawn(x, GROUND + rnd(0.2, 1.2), z, Math.cos(a) * s, rnd(0.5, 2.5), Math.sin(a) * s, rnd(0.4, 0.8), rnd(0.08, 0.16), 0.02, ICE0, ICE1, 4, 2.5, 0, 6); }
     for (let i = 0; i < 16; i++) debris.spawn(x + rnd(-1, 1), GROUND + 0.5, z + rnd(-1, 1), rnd(-3, 3), rnd(2, 5), rnd(-3, 3), rnd(0.8, 1.4), 0.14, 0.14, [0.75, 0.92, 1], null, 14, 0.2, 0.3, 8, 1);
     for (const e of enemies) if (e.alive && Math.hypot(e.x - x, e.z - z) < S.r) { if (e.immune) { immuneFx(e); continue; } e.frozenT = e.d.big ? 1.6 : 3.4; hurt(e, SPELL_DMG.frost * pw); }
-    flash(x, GROUND + 2, z, 0x9fe8ff, 60); addShake(0.4, x, z);
+    flash(x, GROUND + 2, z, 0x9fe8ff, 60); addShake(0.4, x, z); sfx('nova');
   } else if (key === 'storm') {
     game.storm = { n: 14, t: 0, dmg: SPELL_DMG.storm * pw };
     toast(T('stormT'), 'good');
@@ -1849,7 +1883,7 @@ function castSpell(key, x, z) {
     game.castleHP = Math.min(100, game.castleHP + 25);
     const c = world.castle;
     for (let i = 0; i < 60; i++) glow.spawn(c.cx + rnd(-4, 4), GROUND + rnd(0, 5), c.cz + rnd(-4, 4), 0, rnd(1, 3), 0, rnd(0.8, 1.4), rnd(0.08, 0.15), 0.02, [0.5, 1, 0.55], GOLD1, -1, 0.5, 0, 4);
-    flash(c.cx, GROUND + 4, c.cz, 0x8dffa6, 40); toast(T('repaired'), 'good');
+    flash(c.cx, GROUND + 4, c.cz, 0x8dffa6, 40); toast(T('repaired'), 'good'); sfx('heal');
   }
   return true;
 }
@@ -1877,7 +1911,7 @@ function updateSpells(dt) {
         const e = al[Math.floor(rand() * Math.min(al.length, 6 + al.length * 0.5))] || pick(al);
         const tx = e.x, ty = e.y + e.cy, tz = e.z;
         bolt(tx + rnd(-3, 3), GROUND + 24, tz + rnd(-3, 3), tx, ty, tz, 1.6);
-        sparks(tx, ty, tz, 10, BOLT_CORE, BOLT_GLOW, 4); flash(tx, ty + 2, tz, 0xaabbff, 50); addShake(0.25, tx, tz);
+        sparks(tx, ty, tz, 10, BOLT_CORE, BOLT_GLOW, 4); flash(tx, ty + 2, tz, 0xaabbff, 50); addShake(0.25, tx, tz); sfx('thunder', tx, tz);
         for (const o of enemies) if (o.alive && !o.immune && Math.hypot(o.x - tx, o.z - tz) < 1.2) hurt(o, o === e ? S.dmg : S.dmg * 0.4);
       }
       if (S.n <= 0) game.storm = null;
@@ -1905,7 +1939,7 @@ const I18N = {
     keys: 'Keys: 1–5 towers · Z X C V spells · Space pause · F speed · N next wave · B codex · Q/E spin · WASD move',
     paused: 'Paused', resume: 'Resume', restart: 'Restart', quit: 'Quit to menu', again: 'Play again', menu: 'Menu',
     hudWave: 'Wave', hudGold: 'Gold', hudCastle: 'Castle', hudDefeated: 'Defeated',
-    tZoomIn: 'Zoom in', tZoomOut: 'Zoom out', tSpinL: 'Spin left (Q)', tSpinR: 'Spin right (E)', tHome: 'Reset view', tSpeed: 'Game speed (F)', tPause: 'Pause (Space)', tLang: 'Language / 語言', codexTitle: 'Codex (B)',
+    tZoomIn: 'Zoom in', tZoomOut: 'Zoom out', tSpinL: 'Spin left (Q)', tSpinR: 'Spin right (E)', tHome: 'Reset view', tSpeed: 'Game speed (F)', tPause: 'Pause (Space)', tLang: 'Language / 語言', codexTitle: 'Codex (B)', tSound: 'Mute / unmute', sndMusic: 'Music', sndSfx: 'Sound', on: 'On', off: 'Off', sndFmt: '{k}: {v}', smashed: 'The Bull Demon King smashed your {name}!', slowArea: 'Slow area',
     codex: 'Codex', codexT: 'Codex', tabEnemies: 'Enemies', tabTowers: 'Towers', tabSpells: 'Spells',
     victory: 'Victory!', fallen: 'The castle has fallen', victoryT: '🏆 Victory!', fallenT: 'The castle has fallen!',
     sWaves: 'Waves', sDefeated: 'Defeated', sCastle: 'Castle', sDiff: 'Difficulty',
@@ -1921,12 +1955,12 @@ const I18N = {
     noteEnemies: 'Health shown is for wave 1. Enemies get tougher every wave. Longer bar = more.', firstW: 'First appears on wave {n}', wholeMap: 'Whole map', costMax: '{a} ({b} maxed)', bDps: 'Damage/sec', bCost: 'Cost', bArea: 'Area', bSpellDmg: 'Damage (wave 1)', perBolt: '{a} ×14', l3: '{a} → {b}', lvl3Two: 'Level 3 fires 2 arrows', burnsOn: 'Keeps enemies burning', noteTowers: 'Solid bar = level 1, faded bar = level 3. Neighbouring tiles become unavailable after you build.', noteSpells: 'Spell damage grows a lot with each wave, keeping up with tougher enemies. Spells cannot hurt the Bull Demon King.',
     tname: { arrow: 'Arrow Tower', cannon: 'Cannon', frost: 'Frost Spire', lightning: 'Tesla Coil', flame: 'Dragon Flame' },
     tshort: { arrow: 'Arrow', cannon: 'Cannon', frost: 'Frost', lightning: 'Tesla', flame: 'Flame' },
-    tdesc: { arrow: 'Fast shots · hits flyers', cannon: 'Splash damage · ground only', frost: 'Slows every enemy in range · hits flyers', lightning: 'Zaps jump between enemies', flame: 'Burns groups · short range · ground only' },
+    tdesc: { arrow: 'Fast shots · hits flyers', cannon: 'Splash damage · ground only', frost: 'Ice shots slow a whole group · hits flyers', lightning: 'Zaps jump between enemies', flame: 'Burns groups · short range · ground only' },
     modes: { first: 'First', strong: 'Strongest', close: 'Closest' },
     spells: { meteor: { name: 'Meteor', desc: 'Big blast where you tap' }, frost: { name: 'Frost Nova', short: 'Frost', desc: 'Freezes enemies in place' }, storm: { name: 'Storm', desc: 'Lightning strikes all over' }, repair: { name: 'Repair', desc: 'Restore 25 castle health' } },
     tips: {
       1: 'Enemies follow the road to your castle.\nBuild towers beside the road!', 2: 'Flying drakes! Cannons and Flame\ntowers can’t hit them.', 3: 'Stone golems are tough.\nFrost slows them down.',
-      5: '⚠ The Iron Warlord is coming!\nSave gold for Meteor and Storm.', 10: '⚠ Special boss: Bull Demon King!\nOnly towers can hurt him.', 15: '⚠ Three witches! They keep raising skeletons.\nTake them down first.', 20: 'Final wave — two Iron Warlords!\nEverything you’ve got!',
+      5: '⚠ The Iron Warlord is coming!\nSave gold for Meteor and Storm.', 10: '⚠ Special boss: Bull Demon King!\nImmune to spells, and he smashes towers!', 15: '⚠ Witches incoming, one by one!\nThey raise skeletons — take them down first.', 20: 'Final wave — two Iron Warlords!\nEverything you’ve got!',
     },
     cx: {
       runner: { name: 'Goblin Runner', tags: [['Fast', 'g']], desc: 'Small and very fast. Comes in big packs, but goes down quickly.', tip: 'Arrow and Flame towers handle packs well.' },
@@ -1934,12 +1968,12 @@ const I18N = {
       brute: { name: 'Stone Golem', tags: [['Tanky', 'b'], ['Slow', '']], desc: 'A walking boulder with huge health. Every step shakes the ground.', tip: 'Slow it with Frost, then set towers to aim at “Strongest”.' },
       flyer: { name: 'Shadow Drake', tags: [['Flying', 'p']], desc: 'Flies above the road. Cannons and Flame towers cannot reach it.', tip: 'Arrow, Frost and Tesla towers can shoot it down.' },
       boss: { name: 'Iron Warlord', tags: [['Boss', 'r'], ['Tanky', 'b']], desc: 'Arrives on waves 5, 13, 18 and 20 (two on the last one). Huge health and smashes the castle hard.', tip: 'Save Meteor and Frost Nova for it. Frost only works half as well on bosses.' },
-      bull: { name: 'Bull Demon King', tags: [['Special boss', 'r'], ['Spell immune', 'p']], desc: 'Special boss of wave 10. Meteor, Frost Nova and Storm do nothing to him — only towers can bring him down.', tip: 'Save gold for tower upgrades before wave 10, and set towers to “Strongest”.' },
-      witch: { name: 'Witch', tags: [['Summoner', 'p']], desc: 'Three arrive on wave 15. Every 10 seconds each one raises 3 skeletons from the ground.', tip: 'Kill the witches first or the skeletons never stop. Meteor works well on them.' },
+      bull: { name: 'Bull Demon King', tags: [['Special boss', 'r'], ['Spell immune', 'p']], desc: 'Special boss of wave 10. Spells do nothing to him, and every 10 seconds he slams the ground and wrecks one of your towers (usually one near him).', tip: 'Kill him fast — set towers to “Strongest”. Wrecked tiles can be built on again.' },
+      witch: { name: 'Witch', tags: [['Summoner', 'p']], desc: 'Three arrive on wave 15, one at a time (start, middle and end of the wave). Every 10 seconds each one raises 3 skeletons.', tip: 'Kill the witches first or the skeletons never stop. Meteor works well on them.' },
       skeleton: { name: 'Skeleton', tags: [['Summoned', '']], desc: 'Raised by witches. Weak, walks at the witch’s pace, drops no gold and only does 1 damage to the castle.', tip: 'Splash towers like Cannon and Tesla clear them quickly.' },
       arrow: { tags: [['Hits flyers', 'p'], ['Cheap', 'g']], desc: 'Fires crossbow bolts quickly. Cheap, reliable and able to hit flying enemies. At level 3 it shoots two bolts at once.', tip: 'A great first tower.' },
       cannon: { tags: [['Splash', 'r'], ['Ground only', '']], desc: 'Lobs exploding cannonballs that hurt every enemy in the blast. Cannot hit flyers.', tip: 'Build it near a bend in the road, where enemies bunch up.' },
-      frost: { tags: [['Area slow', 'b'], ['Hits flyers', 'p']], desc: 'Sends out a freezing pulse that slows every enemy inside its range at once (and nicks them for a little damage).', tip: 'Place it at a bend where many enemies pass through its circle, next to your strongest towers.' },
+      frost: { tags: [['Area slow', 'b'], ['Hits flyers', 'p']], desc: 'Fires one ice shard at a time. When it hits, a burst of frost slows every enemy around the target.', tip: 'Aim it where enemies bunch up, next to your strongest towers.' },
       lightning: { tags: [['Chains', 'p'], ['Hits flyers', 'p']], desc: 'Zaps an enemy, then the lightning jumps to others nearby.', tip: 'The bigger the crowd, the better. More jumps at higher levels.' },
       flame: { tags: [['Burns', 'r'], ['Ground only', '']], desc: 'Breathes a stream of fire that burns groups up close and keeps them burning.', tip: 'Short range — build it right next to the road.' },
       meteor: { desc: 'Calls down a flaming meteor where you tap. Huge damage over a wide area and sets enemies on fire.', tip: 'Aim slightly ahead of a big group.' },
@@ -1959,7 +1993,7 @@ const I18N = {
     keys: '按鍵：1–5 防禦塔 · Z X C V 法術 · 空白鍵 暫停 · F 速度 · N 下一波 · B 圖鑑 · Q/E 旋轉 · WASD 移動',
     paused: '已暫停', resume: '繼續', restart: '重新開始', quit: '回到主選單', again: '再玩一次', menu: '主選單',
     hudWave: '波次', hudGold: '金幣', hudCastle: '城堡', hudDefeated: '擊敗',
-    tZoomIn: '放大', tZoomOut: '縮小', tSpinL: '向左轉 (Q)', tSpinR: '向右轉 (E)', tHome: '重設視角', tSpeed: '遊戲速度 (F)', tPause: '暫停（空白鍵）', tLang: 'Language / 語言', codexTitle: '圖鑑 (B)',
+    tZoomIn: '放大', tZoomOut: '縮小', tSpinL: '向左轉 (Q)', tSpinR: '向右轉 (E)', tHome: '重設視角', tSpeed: '遊戲速度 (F)', tPause: '暫停（空白鍵）', tLang: 'Language / 語言', codexTitle: '圖鑑 (B)', tSound: '靜音／開聲音', sndMusic: '音樂', sndSfx: '音效', on: '開', off: '關', sndFmt: '{k}：{v}', smashed: '牛魔王槌壞了你的{name}！', slowArea: '減速範圍',
     codex: '圖鑑', codexT: '圖鑑', tabEnemies: '怪物', tabTowers: '防禦塔', tabSpells: '法術',
     victory: '勝利！', fallen: '城堡淪陷了', victoryT: '🏆 勝利！', fallenT: '城堡淪陷了！',
     sWaves: '波次', sDefeated: '擊敗', sCastle: '城堡', sDiff: '難度',
@@ -1975,12 +2009,12 @@ const I18N = {
     noteEnemies: '生命值以第 1 波為準，之後每一波敵人都會變強。長條越長代表數值越高。', firstW: '第 {n} 波開始出現', wholeMap: '全地圖', costMax: '{a}（升滿共 {b}）', bDps: '每秒傷害', bCost: '價格', bArea: '範圍', bSpellDmg: '傷害（第 1 波）', perBolt: '{a} ×14 道', l3: '{a} → {b}', lvl3Two: '3 級一次射 2 支箭', burnsOn: '會讓敵人持續燃燒', noteTowers: '實心長條是 1 級，淡色延伸是升到 3 級。蓋好塔之後，旁邊的格子就不能再蓋。', noteSpells: '法術傷害會隨波次大幅提升，跟得上越來越強的敵人。法術對牛魔王無效。',
     tname: { arrow: '箭塔', cannon: '加農砲', frost: '冰霜塔', lightning: '特斯拉電塔', flame: '龍焰塔' },
     tshort: { arrow: '箭塔', cannon: '加農砲', frost: '冰霜', lightning: '電塔', flame: '龍焰' },
-    tdesc: { arrow: '射速快 · 能打飛行敵人', cannon: '範圍爆炸 · 只打地面', frost: '射程內群體減速 · 能打飛行敵人', lightning: '閃電會跳到其他敵人', flame: '燒傷一群敵人 · 射程短 · 只打地面' },
+    tdesc: { arrow: '射速快 · 能打飛行敵人', cannon: '範圍爆炸 · 只打地面', frost: '命中時群體減速 · 能打飛行敵人', lightning: '閃電會跳到其他敵人', flame: '燒傷一群敵人 · 射程短 · 只打地面' },
     modes: { first: '最前面', strong: '最強', close: '最近' },
     spells: { meteor: { name: '隕石', desc: '在點擊處造成大爆炸' }, frost: { name: '冰霜新星', short: '冰凍', desc: '把範圍內的敵人凍住' }, storm: { name: '雷暴', desc: '閃電隨機劈向敵人' }, repair: { name: '修復', desc: '城堡回復 25 血量' } },
     tips: {
       1: '敵人會沿著道路走向城堡。\n在道路旁邊蓋防禦塔！', 2: '飛龍來了！加農砲和龍焰塔\n打不到飛行敵人。', 3: '石巨人很耐打。\n用冰霜塔讓它變慢。',
-      5: '⚠ 鋼鐵督軍要來了！\n留點金幣給隕石和雷暴。', 10: '⚠ 特殊首領：牛魔王！\n法術無效，只能靠防禦塔。', 15: '⚠ 三個女巫！她們會不斷召喚骷髏兵，\n要優先打倒她們。', 20: '最後一波，兩個鋼鐵督軍！\n使出全力吧！',
+      5: '⚠ 鋼鐵督軍要來了！\n留點金幣給隕石和雷暴。', 10: '⚠ 特殊首領：牛魔王！\n法術無效，還會槌壞防禦塔！', 15: '⚠ 女巫會分批出現！\n她們會召喚骷髏兵，要優先打倒。', 20: '最後一波，兩個鋼鐵督軍！\n使出全力吧！',
     },
     cx: {
       runner: { name: '哥布林疾行者', tags: [['快速', 'g']], desc: '個子小、跑超快，常常一大群衝過來，但很容易打倒。', tip: '箭塔和龍焰塔很適合對付成群的小怪。' },
@@ -1988,12 +2022,12 @@ const I18N = {
       brute: { name: '石巨人', tags: [['高血量', 'b'], ['緩慢', '']], desc: '會走路的大石頭，血量非常多，每走一步地面都會震動。', tip: '先用冰霜減速，再把防禦塔目標改成「最強」集中攻擊。' },
       flyer: { name: '暗影飛龍', tags: [['飛行', 'p']], desc: '在道路上空飛行，加農砲和龍焰塔打不到它。', tip: '箭塔、冰霜塔和特斯拉電塔都能把它打下來。' },
       boss: { name: '鋼鐵督軍', tags: [['首領', 'r'], ['高血量', 'b']], desc: '在第 5、13、18、20 波出現（最後一波有兩個），血量很多，打到城堡會造成重創。', tip: '把隕石和冰霜新星留給它。冰霜對首領的效果只有一半。' },
-      bull: { name: '牛魔王', tags: [['特殊首領', 'r'], ['免疫法術', 'p']], desc: '第 10 波的特殊首領。隕石、冰霜新星、雷暴都對牠無效，只能靠防禦塔打倒。', tip: '第 10 波前先存金幣升級防禦塔，並把目標改成「最強」。' },
-      witch: { name: '女巫', tags: [['召喚師', 'p']], desc: '第 15 波會出現 3 個。每 10 秒，每個女巫都會從地下召喚 3 隻骷髏兵。', tip: '一定要先打倒女巫，不然骷髏兵會一直冒出來。隕石對她們很有效。' },
+      bull: { name: '牛魔王', tags: [['特殊首領', 'r'], ['免疫法術', 'p']], desc: '第 10 波的特殊首領。法術對牠無效，而且每 10 秒會用鐵棍槌地，震壞一棟防禦塔（通常是牠附近的）。', tip: '要盡快打倒牠，把防禦塔目標改成「最強」。被槌壞的格子可以重新蓋。' },
+      witch: { name: '女巫', tags: [['召喚師', 'p']], desc: '第 15 波會分批出現 3 個（波次開頭、中間、結尾各一個）。每 10 秒，每個女巫都會召喚 3 隻骷髏兵。', tip: '一定要先打倒女巫，不然骷髏兵會一直冒出來。隕石對她們很有效。' },
       skeleton: { name: '骷髏兵', tags: [['召喚物', '']], desc: '由女巫召喚。很脆弱，走速跟女巫一樣，不掉金幣，打到城堡只扣 1 血。', tip: '加農砲、特斯拉電塔這種範圍攻擊可以很快清掉。' },
       arrow: { tags: [['可打飛行', 'p'], ['便宜', 'g']], desc: '快速發射弩箭，便宜又可靠，也能打飛行敵人。3 級時一次射兩支箭。', tip: '很適合當第一座塔。' },
       cannon: { tags: [['範圍傷害', 'r'], ['只打地面', '']], desc: '發射會爆炸的砲彈，炸傷範圍內所有敵人。打不到飛行敵人。', tip: '蓋在道路轉彎處，敵人會擠在一起。' },
-      frost: { tags: [['範圍減速', 'b'], ['可打飛行', 'p']], desc: '定時放出寒氣，讓射程內所有敵人一起變慢，並造成少量傷害。', tip: '放在道路轉彎、敵人會經過最久的地方，旁邊搭配主力防禦塔。' },
+      frost: { tags: [['範圍減速', 'b'], ['可打飛行', 'p']], desc: '一次發射一發冰晶，命中時炸出一圈寒氣，讓目標周圍的敵人一起變慢。', tip: '放在敵人容易擠在一起的地方，旁邊搭配主力防禦塔。' },
       lightning: { tags: [['連鎖', 'p'], ['可打飛行', 'p']], desc: '電擊一個敵人後，閃電會跳到附近其他敵人身上。', tip: '敵人越多越好用，等級越高跳越多次。' },
       flame: { tags: [['燃燒', 'r'], ['只打地面', '']], desc: '近距離噴出火焰，燒傷一群敵人，還會讓它們持續燃燒。', tip: '射程短，要蓋在緊貼道路的位置。' },
       meteor: { desc: '在你點擊的位置召喚火焰隕石，大範圍高傷害，還會讓敵人燃燒。', tip: '瞄準敵群稍微前面一點的位置。' },
@@ -2009,6 +2043,147 @@ function T(k, v) {
   let s = I18N[LANG][k]; if (s === undefined) s = I18N.en[k]; if (s === undefined) return k;
   if (v && typeof s === 'string') for (const n in v) s = s.split('{' + n + '}').join(v[n]);
   return s;
+}
+
+// ================= SOUND & MUSIC (synthesized chiptune, no audio files) =================
+const AU = { ctx: null, master: null, sfxG: null, musG: null, noise: null, waves: {}, last: {}, musicOn: true, sfxOn: true, muted: false, musT: -1 };
+try { const s = JSON.parse(localStorage.getItem('voxelSiegeAudio') || '{}'); if (s.m === false) AU.musicOn = false; if (s.s === false) AU.sfxOn = false; if (s.x === true) AU.muted = true; } catch (err) { }
+function saveAudio() { try { localStorage.setItem('voxelSiegeAudio', JSON.stringify({ m: AU.musicOn, s: AU.sfxOn, x: AU.muted })); } catch (err) { } }
+function audioInit() {
+  try {
+    if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const c = AU.ctx = new AC();
+    const comp = c.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 5; comp.connect(c.destination);
+    AU.master = c.createGain(); AU.master.gain.value = AU.muted ? 0 : 0.9; AU.master.connect(comp);
+    AU.sfxG = c.createGain(); AU.sfxG.gain.value = AU.sfxOn ? 0.6 : 0; AU.sfxG.connect(AU.master);
+    AU.musG = c.createGain(); AU.musG.gain.value = 0; AU.musG.connect(AU.master);
+    const buf = c.createBuffer(1, c.sampleRate, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    AU.noise = buf;
+    for (const [k, duty] of [['p12', 0.125], ['p25', 0.25]]) {
+      const n = 40, re = new Float32Array(n), im = new Float32Array(n);
+      for (let i = 1; i < n; i++) re[i] = 2 / (i * Math.PI) * Math.sin(i * Math.PI * duty);
+      AU.waves[k] = c.createPeriodicWave(re, im);
+    }
+    MUS.next = c.currentTime + 0.15;
+    setInterval(musicTick, 40);
+  } catch (err) { AU.ctx = null; }
+}
+function tone(dest, t, type, f, f2, d, v, a = 0.005) {
+  const c = AU.ctx, o = c.createOscillator(), g = c.createGain();
+  if (AU.waves[type]) o.setPeriodicWave(AU.waves[type]); else o.type = type;
+  o.frequency.setValueAtTime(f, t); if (f2 && f2 !== f) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(Math.max(0.0002, v), t + Math.min(a, d * 0.5)); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g); g.connect(dest); o.start(t); o.stop(t + d + 0.03);
+}
+function noiz(dest, t, d, v, ft, f, f2, q = 1, a = 0.004) {
+  const c = AU.ctx, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = AU.noise; s.loop = true; fl.type = ft; fl.frequency.setValueAtTime(f, t); if (f2 && f2 !== f) fl.frequency.exponentialRampToValueAtTime(f2, t + d); fl.Q.value = q;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(Math.max(0.0002, v), t + Math.min(a, d * 0.5)); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  s.connect(fl); fl.connect(g); g.connect(dest); s.start(t, Math.random() * 0.5); s.stop(t + d + 0.03);
+}
+const arp = (dest, t, type, fs, step, d, v) => fs.forEach((f, i) => tone(dest, t + i * step, type, f, f, d, v));
+const SG = { arrow: 0.06, cannon: 0.09, boom: 0.08, bigBoom: 0.2, frostShot: 0.07, frostHit: 0.09, zap: 0.07, flame: 0.25, pop: 0.045, coin: 0.07, castleHit: 0.15, thunder: 0.12, click: 0.03, immune: 0.4, error: 0.15 };
+const SFX = {
+  arrow: (t, v) => tone(AU.sfxG, t, 'p25', 1500, 520, 0.07, 0.08 * v),
+  cannon: (t, v) => { tone(AU.sfxG, t, 'sine', 170, 45, 0.28, 0.45 * v); noiz(AU.sfxG, t, 0.22, 0.28 * v, 'lowpass', 1400, 200); },
+  boom: (t, v) => { noiz(AU.sfxG, t, 0.55, 0.42 * v, 'lowpass', 2400, 120, 0.7); tone(AU.sfxG, t, 'sine', 95, 32, 0.45, 0.45 * v); tone(AU.sfxG, t, 'p25', 220, 60, 0.18, 0.06 * v); },
+  bigBoom: (t, v) => { noiz(AU.sfxG, t, 1.1, 0.55 * v, 'lowpass', 2600, 80, 0.7); tone(AU.sfxG, t, 'sine', 80, 25, 0.9, 0.65 * v); tone(AU.sfxG, t + 0.05, 'p25', 160, 40, 0.4, 0.09 * v); },
+  frostShot: (t, v) => tone(AU.sfxG, t, 'triangle', 1700, 2600, 0.1, 0.08 * v),
+  frostHit: (t, v) => { [2093, 2637, 3136, 4186].forEach((f, i) => tone(AU.sfxG, t + i * 0.025, 'triangle', f, f, 0.18, 0.045 * v)); noiz(AU.sfxG, t, 0.2, 0.07 * v, 'highpass', 5000); },
+  zap: (t, v) => { for (let i = 0; i < 4; i++) tone(AU.sfxG, t + i * 0.03, 'sawtooth', rnd(300, 1800), rnd(200, 2400), 0.05, 0.05 * v); noiz(AU.sfxG, t, 0.16, 0.16 * v, 'bandpass', 3200, 1800, 2.5); },
+  flame: (t, v) => noiz(AU.sfxG, t, 0.32, 0.11 * v, 'bandpass', 700, 1100, 0.8, 0.05),
+  pop: (t, v) => tone(AU.sfxG, t, 'square', 720, 160, 0.09, 0.07 * v),
+  coin: (t, v) => { tone(AU.sfxG, t, 'p25', 988, 988, 0.06, 0.07 * v); tone(AU.sfxG, t + 0.06, 'p25', 1319, 1319, 0.2, 0.07 * v); },
+  build: (t, v) => arp(AU.sfxG, t, 'p25', [523, 659, 784, 1047], 0.05, 0.12, 0.09 * v),
+  upgrade: (t, v) => { arp(AU.sfxG, t, 'p25', [523, 659, 784, 1047, 1319, 1568], 0.045, 0.12, 0.09 * v); arp(AU.sfxG, t, 'triangle', [262, 330, 392, 523], 0.07, 0.2, 0.12 * v); },
+  sell: (t, v) => { arp(AU.sfxG, t, 'p25', [784, 659, 523], 0.06, 0.12, 0.08 * v); SFX.coin(t + 0.2, v); },
+  castleHit: (t, v) => { tone(AU.sfxG, t, 'sine', 130, 40, 0.4, 0.55 * v); noiz(AU.sfxG, t, 0.35, 0.32 * v, 'lowpass', 900, 150); tone(AU.sfxG, t, 'square', 180, 70, 0.22, 0.07 * v); },
+  waveStart: (t, v) => { arp(AU.sfxG, t, 'p25', [392, 523, 659, 784], 0.08, 0.18, 0.09 * v); tone(AU.sfxG, t + 0.32, 'p25', 1047, 1047, 0.4, 0.09 * v); tone(AU.sfxG, t, 'triangle', 131, 131, 0.7, 0.16 * v); },
+  bossCome: (t, v) => { tone(AU.sfxG, t, 'sawtooth', 110, 52, 1.4, 0.16 * v); tone(AU.sfxG, t, 'square', 82, 78, 1.0, 0.06 * v); noiz(AU.sfxG, t, 1.2, 0.22 * v, 'lowpass', 500, 90); arp(AU.sfxG, t + 0.1, 'p25', [311, 294, 277, 262], 0.22, 0.25, 0.07 * v); },
+  waveClear: (t, v) => { arp(AU.sfxG, t, 'p25', [659, 784, 1047, 1319], 0.08, 0.16, 0.08 * v); SFX.coin(t + 0.34, v); },
+  error: (t, v) => { tone(AU.sfxG, t, 'square', 180, 170, 0.1, 0.07 * v); tone(AU.sfxG, t + 0.11, 'square', 130, 120, 0.14, 0.07 * v); },
+  immune: (t, v) => { tone(AU.sfxG, t, 'square', 1400, 1300, 0.08, 0.06 * v); tone(AU.sfxG, t + 0.05, 'triangle', 2100, 2000, 0.25, 0.06 * v); },
+  click: (t, v) => tone(AU.sfxG, t, 'p12', 1200, 1100, 0.035, 0.05 * v),
+  meteor: (t, v) => { noiz(AU.sfxG, t, 0.95, 0.26 * v, 'bandpass', 300, 1600, 1.2, 0.3); tone(AU.sfxG, t, 'sawtooth', 600, 120, 0.9, 0.04 * v); },
+  nova: (t, v) => { [1568, 2093, 2637, 3136, 3951, 4186].forEach((f, i) => tone(AU.sfxG, t + i * 0.04, 'triangle', f, f * 0.98, 0.5, 0.045 * v)); noiz(AU.sfxG, t, 0.6, 0.14 * v, 'highpass', 4000, 7000); },
+  thunder: (t, v) => { noiz(AU.sfxG, t, 1.0, 0.42 * v, 'lowpass', 700, 70, 0.8, 0.01); SFX.zap(t, v * 1.2); },
+  heal: (t, v) => arp(AU.sfxG, t, 'triangle', [523, 659, 784, 1047, 1319, 1568], 0.07, 0.3, 0.11 * v),
+  windup: (t, v) => tone(AU.sfxG, t, 'sawtooth', 90, 240, 0.6, 0.09 * v),
+  smash: (t, v) => { SFX.bigBoom(t, v); noiz(AU.sfxG, t + 0.02, 0.6, 0.28 * v, 'highpass', 1500, 3000); tone(AU.sfxG, t, 'square', 70, 40, 0.5, 0.09 * v); },
+  summon: (t, v) => { tone(AU.sfxG, t, 'triangle', 220, 440, 0.6, 0.11 * v); tone(AU.sfxG, t + 0.1, 'triangle', 330, 165, 0.6, 0.09 * v); tone(AU.sfxG, t, 'p12', 660, 990, 0.5, 0.035 * v); },
+  victory: (t, v) => { const n = [523, 659, 784, 1047, 784, 1047, 1319, 1568]; n.forEach((f, i) => tone(AU.sfxG, t + i * 0.13, 'p25', f, f, i === n.length - 1 ? 0.9 : 0.14, 0.1 * v)); arp(AU.sfxG, t, 'triangle', [131, 165, 196, 262], 0.26, 0.5, 0.14 * v); },
+  defeat: (t, v) => { [392, 370, 349, 330].forEach((f, i) => tone(AU.sfxG, t + i * 0.32, 'p25', f, f * 0.97, i === 3 ? 1.2 : 0.3, 0.09 * v)); tone(AU.sfxG, t, 'triangle', 98, 92, 2.2, 0.14 * v); },
+};
+function sfx(name, x, z, vol = 1) {
+  if (!AU.ctx || !AU.sfxOn || AU.muted || !game || dir.presim || (game.mode !== 'play' && name !== 'click')) return;
+  const now = AU.ctx.currentTime; if (now - (AU.last[name] || -9) < (SG[name] || 0.05)) return; AU.last[name] = now;
+  let v = vol;
+  if (x !== undefined && game.mode === 'play') v *= clamp(1.25 - Math.hypot(x - camC.tx, z - camC.tz) / (camC.dist * 0.9 + 12), 0.15, 1);
+  try { SFX[name](now + 0.005, v); } catch (err) { }
+}
+// ---- music: two looping chiptune tracks (menu + battle) with lead, arpeggio, bass and drums ----
+const NOTE_I = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const midi = s => { const m = /^([A-G])(#|b)?(\d)$/.exec(s); return m ? 12 * (+m[3] + 1) + NOTE_I[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) : 0; };
+const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+const CHORD = { C: ['C3', [0, 4, 7]], G: ['G2', [0, 4, 7]], Am: ['A2', [0, 3, 7]], F: ['F2', [0, 4, 7]], Em: ['E3', [0, 3, 7]] };
+const TRACKS = {
+  battle: {
+    bpm: 148, bass: 'oct', arp: 16, arpW: 'p12', arpV: 0.04, leadV: 0.09, drums: 'full',
+    chords: ['C', 'G', 'Am', 'F', 'C', 'G', 'Am', 'F', 'F', 'G', 'Em', 'Am', 'F', 'G', 'C', 'C'],
+    lead: ['E5 . G5 . C6 - G5 E5', 'D5 - G5 - B5 - A5 G5', 'C5 - E5 A5 - G5 E5 -', 'F5 E5 D5 C5 D5 - . .', 'E5 . G5 . C6 - D6 E6', 'D6 - B5 G5 D6 - B5 -', 'C6 B5 A5 G5 E5 - A5 C6', 'A5 - C6 - B5 - G5 .',
+      'A5 - C6 - F6 - E6 C6', 'D6 - B5 - G5 - B5 D6', 'E6 - D6 B5 G5 - E5 G5', 'A5 - - - C6 - E6 -', 'F6 E6 D6 C6 A5 - C6 -', 'D6 C6 B5 A5 G5 - D6 -', 'E6 - D6 - C6 - G5 E5', 'C6 - - - . G5 A5 B5'],
+  },
+  menu: {
+    bpm: 112, bass: 'quarter', arp: 8, arpW: 'triangle', arpV: 0.06, leadV: 0.075, drums: 'light',
+    chords: ['C', 'Am', 'F', 'G', 'C', 'Am', 'F', 'G'],
+    lead: ['E5 - - G5 - - E5 D5', 'C5 - - - E5 - - .', 'F5 - - A5 - - G5 F5', 'E5 - - - D5 - - .', 'E5 - - G5 - - C6 B5', 'A5 - - - E5 - - .', 'F5 - - A5 - - G5 F5', 'G5 - - - - - . .'],
+  },
+};
+for (const k in TRACKS) TRACKS[k].leadT = TRACKS[k].lead.map(s => s.split(/\s+/));
+const MUS = { track: null, step: 0, next: 0, intense: false };
+function schedStep(T, step, t) {
+  const spb = 60 / T.bpm / 4, bar = Math.floor(step / 16) % T.chords.length, s = step % 16, ch = CHORD[T.chords[bar]], root = midi(ch[0]), D = AU.musG;
+  if (s % 2 === 0) { const toks = T.leadT[bar], k = s / 2, tok = toks[k]; if (tok && tok !== '-' && tok !== '.') { let len = 1; while (k + len < 8 && toks[k + len] === '-') len++; const f = mf(midi(tok)); tone(D, t, 'p25', f, f, len * 2 * spb * 0.92, T.leadV, 0.004); } }
+  if (T.bass === 'oct' ? s % 2 === 0 : s % 4 === 0) { const m = root + 12 + (T.bass === 'oct' && (s / 2) % 2 === 1 ? 12 : 0), f = mf(m); tone(D, t, 'triangle', f, f, spb * (T.bass === 'oct' ? 1.7 : 3.5), 0.19); }
+  if (T.arp === 16 || s % 2 === 0) { const pat = [0, 1, 2, 3, 2, 1], iv = [...ch[1], 12], i = (T.arp === 16 ? s : s / 2) % pat.length, f = mf(root + 24 + iv[pat[i]]); tone(D, t, T.arpW, f, f, spb * (T.arp === 16 ? 0.9 : 1.8), T.arpV); }
+  if (T.drums === 'full') {
+    if (s === 0 || s === 8 || (bar % 2 === 1 && s === 10) || (MUS.intense && s % 4 === 0)) tone(D, t, 'sine', 150, 45, 0.18, 0.45);
+    if (s === 4 || s === 12) { noiz(D, t, 0.14, 0.16, 'bandpass', 1800, 900, 0.9); tone(D, t, 'triangle', 220, 160, 0.08, 0.08); }
+    if (s % 2 === 0 || (MUS.intense && s % 2 === 1)) noiz(D, t, s === 14 ? 0.15 : 0.035, s === 14 ? 0.06 : 0.05, 'highpass', 7000);
+    if (MUS.intense && s === 0 && bar % 4 === 0) noiz(D, t, 0.9, 0.08, 'highpass', 3000);
+  } else if (s % 4 === 2) noiz(D, t, 0.04, 0.035, 'highpass', 7500);
+  else if (s === 0) tone(D, t, 'sine', 120, 50, 0.15, 0.25);
+}
+function musicTick() {
+  if (!AU.ctx) return; const T = TRACKS[MUS.track]; if (!T) return;
+  const now = AU.ctx.currentTime, spb = 60 / T.bpm / 4; if (MUS.next < now - 0.25) MUS.next = now + 0.05;
+  let guard = 0;
+  while (MUS.next < now + 0.2 && guard++ < 16) { try { schedStep(T, MUS.step, MUS.next); } catch (err) { } MUS.next += spb; MUS.step = (MUS.step + 1) % (T.chords.length * 16); }
+}
+function musicSet(name) { if (MUS.track === name) return; MUS.track = name; MUS.step = 0; if (AU.ctx) MUS.next = AU.ctx.currentTime + 0.12; }
+function audioFrame() {
+  if (!AU.ctx || !game) return;
+  const want = game.mode === 'demo' ? 'menu' : game.state === 'play' ? 'battle' : null;
+  musicSet(want);
+  MUS.intense = game.mode === 'play' && enemies.some(e => e.alive && e.d.big);
+  const mt = AU.musicOn && !AU.muted && want ? (game.paused || ui.codex ? 0.18 : 0.55) : 0;
+  if (mt !== AU.musT) { AU.musT = mt; AU.musG.gain.setTargetAtTime(mt, AU.ctx.currentTime, 0.25); AU.master.gain.setTargetAtTime(AU.muted ? 0 : 0.9, AU.ctx.currentTime, 0.05); AU.sfxG.gain.setTargetAtTime(AU.sfxOn ? 0.6 : 0, AU.ctx.currentTime, 0.05); }
+  musicTick();
+}
+function soundUI() {
+  for (const b of document.querySelectorAll('[data-snd]')) {
+    const m = b.getAttribute('data-snd') === 'music', on = m ? AU.musicOn : AU.sfxOn;
+    b.textContent = (m ? '🎵 ' : '🔊 ') + T('sndFmt', { k: T(m ? 'sndMusic' : 'sndSfx'), v: T(on ? 'on' : 'off') });
+    b.classList.toggle('on', on);
+  }
+  const bs = document.getElementById('bSound'); if (bs) bs.textContent = AU.muted ? '🔇' : '🔊';
+}
+function toggleSound(which) {
+  audioInit();
+  if (which === 'music') AU.musicOn = !AU.musicOn; else if (which === 'sfx') AU.sfxOn = !AU.sfxOn; else AU.muted = !AU.muted;
+  AU.musT = -1; saveAudio(); soundUI();
 }
 
 // ================= CAMERA CONTROLS (mouse, touch, keys) =================
@@ -2225,6 +2400,10 @@ function buildUI() {
   $('bAgain').addEventListener('click', () => startGame(curDiff));
   $('bMenu').addEventListener('click', goMenu);
   $('bLang').addEventListener('click', () => setLang(LANG === 'zh' ? 'en' : 'zh'));
+  $('bSound').addEventListener('click', () => toggleSound('mute'));
+  for (const b of document.querySelectorAll('[data-snd]')) b.addEventListener('click', () => toggleSound(b.getAttribute('data-snd')));
+  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, audioInit, true);
+  document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('button')) sfx('click'); }, true);
   for (const b of document.querySelectorAll('.lang button')) b.addEventListener('click', () => setLang(b.getAttribute('data-l')));
   $('bCodex').addEventListener('click', () => openCodex());
   $('bMenuCodex').addEventListener('click', () => openCodex());
@@ -2315,7 +2494,7 @@ function onGameEnd(win) {
   if (game.mode !== 'play') return;
   cancelModes(); selectTower(null); game.storm = null;
   const c = world.castle; focusOn(c.cx - 2, c.cz, win ? 30 : 24);
-  toast(T(win ? 'victoryT' : 'fallenT'), win ? 'good' : 'warn');
+  toast(T(win ? 'victoryT' : 'fallenT'), win ? 'good' : 'warn'); sfx(win ? 'victory' : 'defeat');
 }
 function showEnd() {
   const win = game.state === 'victory', stars = win ? (game.castleHP >= 80 ? 3 : game.castleHP >= 40 ? 2 : 1) : 0;
@@ -2348,7 +2527,7 @@ let layoutIdx = Math.floor(rand() * 4);
 function resetRun(mode = 'demo', diff = 'normal') {
   for (const e of enemies) removeEnemyVis(e); enemies = [];
   for (const t of towers) scene.remove(t.group); towers.length = 0;
-  for (const m of meteors) scene.remove(m.m); meteors.length = 0;
+  for (const m of meteors) scene.remove(m.m); meteors.length = 0; smashes.length = 0;
   projectiles.length = 0; fireworks.length = 0;
   debris.clear(); glow.clear(); smoke.clear(); coins.clear(); beams.clear();
   layoutIdx = (layoutIdx + 1) % 4;
@@ -2371,7 +2550,7 @@ function step(dt) {
   game.time += dt;
   waveUpdate(dt); updateEnemies(dt);
   for (const t of towers) updateTower(t, dt);
-  updateProjectiles(dt); aiUpdate(dt); updateSpells(dt); endUpdate(dt); updateFireworks(dt);
+  updateProjectiles(dt); aiUpdate(dt); updateSpells(dt); updateSmashes(dt); endUpdate(dt); updateFireworks(dt);
   worldAnim(dt); ambient(dt);
   debris.update(dt); glow.update(dt); smoke.update(dt); coins.update(dt); beams.update(dt);
   flashLight.intensity *= Math.exp(-dt * 9);
@@ -2386,7 +2565,7 @@ function frame(now) {
   if (gdt > 0) { const n = Math.ceil(gdt / 0.034); for (let i = 0; i < n; i++) step(gdt / n); }
   fadeUpdate(dt); dayUpdate(gdt);
   if (play) controlsUpdate(dt); else directorUpdate(dt);
-  updateViz(dt); updateBars(); hudUpdate(dt); uiUpdate();
+  updateViz(dt); updateBars(); hudUpdate(dt); uiUpdate(); audioFrame();
   renderer.render(scene, camera);
 }
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); ui.selKey = null; ui.hintKey = 'x'; });
@@ -2404,7 +2583,7 @@ function applyLang() {
   for (const el of document.querySelectorAll('[data-i18n-title]')) el.title = T(el.getAttribute('data-i18n-title'));
   for (const ty of TYPES) if (tbtn[ty]) { if (tbtn[ty]._nm) tbtn[ty]._nm.textContent = TSHORT[ty]; tbtn[ty].title = TNAME[ty] + ' — ' + TDESC[ty]; }
   for (const k of SPELL_KEYS) if (sbtn[k]) { const S = SPELLS[k]; if (sbtn[k]._nm) sbtn[k]._nm.textContent = S.short || S.name; sbtn[k].title = S.name + ' — ' + S.desc; }
-  $('bLang').textContent = LANG === 'zh' ? 'EN' : '中';
+  $('bLang').textContent = LANG === 'zh' ? 'EN' : '中'; soundUI();
   for (const b of document.querySelectorAll('.lang button')) b.classList.toggle('on', b.getAttribute('data-l') === LANG);
   uiS.wave = ''; ui.selKey = null; ui.hintKey = 'x';
   if (ui.codex) renderCodex();
@@ -2446,7 +2625,7 @@ function renderCodex() {
       const d = DEF[ty], c = C[ty], d1 = towerDps(ty, 1), d3 = towerDps(ty, 3), extra = [];
       if (ty === 'arrow') extra.push(T('lvl3Two'));
       if (ty === 'cannon') extra.push(`${T('stSplash')} ${d.splash[0]} → ${d.splash[2]}`);
-      if (ty === 'frost') extra.push(`${T('stSlow')} ${Math.round(d.slow[0] * 100)}% → ${Math.round(d.slow[2] * 100)}%`);
+      if (ty === 'frost') extra.push(`${T('stSlow')} ${Math.round(d.slow[0] * 100)}% → ${Math.round(d.slow[2] * 100)}%`, `${T('slowArea')} ${d.splash[0]} → ${d.splash[2]}`);
       if (ty === 'lightning') extra.push(`${T('stJumps')} ${d.chain[0]} → ${d.chain[2]}`);
       if (ty === 'flame') extra.push(T('burnsOn'));
       html += cxCard(img(ty + '1'), TNAME[ty], c.tags, c.desc, [
