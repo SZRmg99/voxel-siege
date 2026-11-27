@@ -855,10 +855,10 @@ function pathAt(s) {
 const TYPES = ['arrow', 'cannon', 'frost', 'lightning', 'flame'];
 const DEF = {
   arrow: { cost: [55, 65, 110], range: [5.6, 6.3, 7.1], rate: [0.8, 0.6, 0.45], dmg: [15, 25, 40], air: true },
-  cannon: { cost: [90, 100, 160], range: [6.2, 6.8, 7.5], rate: [2.3, 2.0, 1.7], dmg: [34, 56, 90], splash: [1.7, 2.0, 2.4], crit: [0.2, 0.25, 0.3], air: false },
+  cannon: { cost: [90, 100, 160], range: [6.2, 6.8, 7.5], rate: [2.3, 2.0, 1.7], dmg: [34, 56, 90], splash: [1.7, 2.0, 2.4], crit: [0.05, 0.1, 0.15], air: false },
   frost: { cost: [70, 80, 130], range: [5.2, 5.7, 6.3], rate: [1.1, 0.9, 0.75], dmg: [7, 12, 18], slow: [0.42, 0.52, 0.62], splash: [1.6, 1.9, 2.3], air: true },
   lightning: { cost: [120, 130, 190], range: [5.6, 6.2, 6.9], rate: [1.7, 1.4, 1.1], dmg: [30, 45, 68], chain: [2, 3, 5], air: true },
-  flame: { cost: [100, 110, 170], range: [3.7, 4.1, 4.6], dps: [36, 58, 92], air: false },
+  flame: { cost: [100, 110, 170], range: [3.7, 4.1, 4.6], dps: [36, 58, 92], burn: [6, 9, 14], burnT: 5, air: false },
 };
 const VALUE = { arrow: [19, 42, 89], cannon: [30, 56, 106], frost: [24, 40, 64], lightning: [35, 64, 124], flame: [40, 66, 106] };
 const EDEF = {
@@ -1128,8 +1128,8 @@ function buildEnemyGroup(type, mat) {
   return { root, mat, P, rig };
 }
 function makeEnemyVisual(type) { const v = buildEnemyGroup(type, new THREE.MeshLambertMaterial({ vertexColors: true })); scene.add(v.root); return v; }
-function spawnEnemy(type, at) {
-  const d = EDEF[type], w = at && at.wave ? at.wave : game.wave, vis = makeEnemyVisual(type);
+function spawnEnemy(type, at, wv) {
+  const d = EDEF[type], w = at && at.wave ? at.wave : wv || game.wave, vis = makeEnemyVisual(type);
   const hpm = game.mode === 'play' ? hpScale(w) * DIFF[game.diff].hp
     : Math.pow(towerPower() / game.p0, 0.85) * (1 + 0.05 * (w - 1)) * game.mult * (d.big ? (w === MAX_WAVE ? 1.1 : 0.8) : 1);
   const e = {
@@ -1217,6 +1217,8 @@ function animEnemy(e) {
   }
 }
 function removeEnemyVis(e) { scene.remove(e.root); e.mat.dispose(); }
+// set an enemy on fire: small damage every second for T seconds (a stronger fire replaces a weaker one; being hit again restarts the timer)
+function ignite(e, dps, T) { e.burnD = e.burnT > 0 ? Math.max(e.burnD, dps) : dps; e.burnT = Math.max(e.burnT, T); }
 function hurt(e, dmg, soft) { if (!e.alive) return; e.hp -= dmg; e.flash = Math.max(e.flash, soft ? 0.45 : 1); e.lastHit = game.time; if (e.hp <= 0) killEnemy(e); }
 function killEnemy(e) {
   if (!e.alive) return; e.alive = false; removeEnemyVis(e);
@@ -1377,7 +1379,7 @@ function updateTower(t, dt) {
       const m = muzzleWorld(t); t.fireAcc += dt * (42 + t.level * 12); sfx('flame', t.x, t.z);
       while (t.fireAcc >= 1) { t.fireAcc -= 1; const life = rnd(0.3, 0.42), tx = tg.x + rnd(-.4, .4), tz = tg.z + rnd(-.4, .4), ty = tg.y + tg.cy * 0.8; spawnFire(m.x, m.y, m.z, (tx - m.x) / life * rnd(0.85, 1.1), (ty - m.y) / life + 0.6, (tz - m.z) / life * rnd(0.85, 1.1), rnd(0.13, 0.22) + L * 0.03, life); }
       t.dmgAcc += dt;
-      if (t.dmgAcc >= 0.15) { t.dmgAcc -= 0.15; const dd = Df.dps[L] * 0.15; for (const e of enemies) if (e.alive && !e.fly && (e.x - tg.x) ** 2 + (e.z - tg.z) ** 2 < 1.2) { hurt(e, dd, true); e.burnT = 2; e.burnD = Df.dps[L] * 0.2; } }
+      if (t.dmgAcc >= 0.15) { t.dmgAcc -= 0.15; const dd = Df.dps[L] * 0.15; for (const e of enemies) if (e.alive && !e.fly && (e.x - tg.x) ** 2 + (e.z - tg.z) ** 2 < 1.2) { hurt(e, dd, true); if (e.alive) ignite(e, Df.burn[L], Df.burnT); } }
       if (rand() < dt * 4) flash(m.x, m.y, m.z, 0xff7a2a, 10);
     }
   } else if (tg && t.cd <= 0) { fire(t, tg); t.cd = Df.rate[L] * rnd(0.95, 1.05); t.lastFire = time; }
@@ -1469,7 +1471,7 @@ function updateFireworks(dt) {
 }
 
 // ================= WAVES =================
-const HPA = 0.2, HPB = 0.04, WAVE_GAP = 20;
+const HPA = 0.2, HPB = 0.0275, WAVE_GAP = 20;
 const hpScale = w => 1 + HPA * (w - 1) + HPB * (w - 1) * (w - 1);
 const SPECIAL = { 5: [['boss', 1]], 10: [['bull', 1]], 13: [['boss', 1]], 15: [['witch', 3]], 18: [['boss', 1]], 20: [['boss', 2], ['witch', 1]] };
 function makeWave(w) {
@@ -1496,8 +1498,16 @@ function startWave() {
   game.wave++;
   if (game.wave > 1 && game.mode !== 'play') game.gold += 30 + game.wave * 8;
   if (game.mode === 'play' && !dir.presim) { sfx('waveStart'); toast(T(game.wave === MAX_WAVE ? 'finalWave' : 'waveN', { n: game.wave }), game.wave % 5 === 0 || game.wave === MAX_WAVE ? 'warn' : ''); const tip = TIPS[game.wave]; if (tip) setTimeout(() => toast(tip, 'tip'), 2600); }
-  game.spawnQ = makeWave(game.wave); game.spawnT = 0.6; game.sinceEnd = 0;
-  if (game.pend) { game.pend[game.wave] = game.spawnQ.length; game.breakOn = false; }
+  const w = game.wave, q = makeWave(w);
+  if (game.mode === 'play') {
+    // play: a new wave every WAVE_GAP seconds, even if the last one is still marching out.
+    // Each enemy gets its own spawn time on the wave clock, so overlapping waves come out side by side.
+    let t = game.wt + 0.6; for (const e of q) { e.wave = w; e.at = t; t += e.gap; }
+    game.spawnQ.push(...q); game.spawnQ.sort((a, b) => a.at - b.at);
+    game.countdown = WAVE_GAP; game.breakOn = w < MAX_WAVE; game.lastCall = game.wt;
+  } else game.spawnQ = q;
+  game.spawnT = 0.6; game.sinceEnd = 0;
+  if (game.pend) game.pend[w] = q.length;
 }
 function difficulty(dt) {
   // steer enemy toughness so fights reach a planned depth along the path (win plans stay tense, lose plans break through late)
@@ -1511,9 +1521,10 @@ function difficulty(dt) {
 function waveUpdate(dt) {
   if (game.state !== 'play') return;
   if (game.mode === 'play') {
-    if (game.spawnQ.length) { game.spawnT -= dt; while (game.spawnT <= 0 && game.spawnQ.length) { const q = game.spawnQ.shift(); spawnEnemy(q.type); game.spawnT += q.gap; } if (!game.spawnQ.length && game.wave < MAX_WAVE) { game.breakOn = true; game.countdown = WAVE_GAP; } }
-    else if (game.breakOn && game.wave < MAX_WAVE) { game.countdown -= dt; if (game.countdown <= 0) startWave(); }
-    else if (game.wave >= MAX_WAVE && aliveCount() === 0) victory();
+    game.wt += dt;
+    while (game.spawnQ.length && game.spawnQ[0].at <= game.wt) { const q = game.spawnQ.shift(); spawnEnemy(q.type, null, q.wave); }
+    if (game.wave < MAX_WAVE) { game.countdown -= dt; if (game.countdown <= 0) startWave(); }
+    else if (!game.spawnQ.length && aliveCount() === 0) victory();
     return;
   }
   difficulty(dt);
@@ -1771,7 +1782,7 @@ function updateBars() {
 }
 
 // ================= PLAYER DEFINITIONS =================
-const DIFF = { easy: { hp: 0.72, gold: 330, label: 'Easy' }, normal: { hp: 1.0, gold: 250, label: 'Normal' }, hard: { hp: 1.45, gold: 200, label: 'Hard' } };
+const DIFF = { easy: { hp: 0.72, gold: 330, label: 'Easy' }, normal: { hp: 1.0, gold: 250, label: 'Normal' }, hard: { hp: 1.1, gold: 200, label: 'Hard' } };
 const TNAME = { arrow: 'Arrow Tower', cannon: 'Cannon', frost: 'Frost Spire', lightning: 'Tesla Coil', flame: 'Dragon Flame' };
 const TSHORT = { arrow: 'Arrow', cannon: 'Cannon', frost: 'Frost', lightning: 'Tesla', flame: 'Flame' };
 const TDESC = { arrow: 'Fast shots · hits flyers', cannon: 'Splash damage · ground only', frost: 'Slows enemies · hits flyers', lightning: 'Zaps jump between enemies', flame: 'Burns groups · short range · ground only' };
@@ -1918,7 +1929,7 @@ function updateSpells(dt) {
     if (k >= 1) {
       scene.remove(M.m); meteors.splice(i, 1);
       explosion(M.x, GROUND + 0.2, M.z, 2.6, 2.4); explosion(M.x + 0.8, GROUND + 0.6, M.z - 0.6, 1.5, 1);
-      for (const e of enemies) { if (!e.alive) continue; const d = Math.hypot(e.x - M.x, e.z - M.z); if (d < SPELLS.meteor.r + (e.fly ? 0.5 : 0)) { if (e.immune) { immuneFx(e); continue; } hurt(e, M.dmg * (1 - 0.4 * d / SPELLS.meteor.r)); if (e.alive) { e.burnT = 3; e.burnD = M.dmg * 0.04; } } }
+      for (const e of enemies) { if (!e.alive) continue; const d = Math.hypot(e.x - M.x, e.z - M.z); if (d < SPELLS.meteor.r + (e.fly ? 0.5 : 0)) { if (e.immune) { immuneFx(e); continue; } hurt(e, M.dmg * (1 - 0.4 * d / SPELLS.meteor.r)); if (e.alive) ignite(e, M.dmg * 0.04, 3); } }
       addShake(1.2, M.x, M.z);
     }
   }
@@ -1941,6 +1952,7 @@ function updateSpells(dt) {
 }
 function callWave() {
   if (game.mode !== 'play' || game.state !== 'play' || !game.breakOn || game.wave >= MAX_WAVE) return;
+  if (game.wt - game.lastCall < 1.5) return;   // ignore an accidental double tap
   const bonus = Math.ceil(game.countdown * 2.5);
   if (bonus > 0) { game.gold += bonus; toast(T('early', { g: bonus }), 'good'); }
   startWave();
@@ -1953,7 +1965,7 @@ const I18N = {
     how1: '<b>Build</b>Pick a tower at the bottom, then tap a glowing tile beside the road.',
     how2: '<b>Upgrade</b>Tap a tower to upgrade it, sell it, or change which enemy it aims at.',
     how3: '<b>Spells</b>Tap a spell, then tap the map. Spells cost gold and need time to recharge.',
-    how4: '<b>Gold</b>Enemies drop coins. Every wave you clear pays a bonus and repairs the castle by 5. A new wave comes 20 s after the last one finishes arriving — call it early for extra gold.',
+    how4: '<b>Gold</b>Enemies drop coins. Every wave you clear pays a bonus and repairs the castle by 5. A new wave comes every 20 seconds, even if the last one is still marching in — call it early for extra gold.',
     how5: '<b>View</b>Drag to spin · pinch or scroll to zoom · two fingers or right-drag to move around.',
     easy: 'Easy', normal: 'Normal', hard: 'Hard', play: 'Play', codexOpen: '📖 Codex',
     keys: 'Keys: 1–5 towers · Z X C V spells · Space pause · F speed · N next wave · B codex · Q/E spin · WASD move',
@@ -1969,13 +1981,13 @@ const I18N = {
     stormT: '⚡ Storm!', repaired: 'Castle repaired +25', early: 'Early call  +{g} gold', refund: '+{g} gold', tapTile: 'Tap one of the glowing tiles',
     buildStart: 'Build your defence!\nPick a tower below, then tap a glowing tile.', waveClear: 'Wave {n} cleared!\n+{g} gold', waveClearHeal: 'Wave {n} cleared!\n+{g} gold · castle +{h}', waveN: 'Wave {n}', finalWave: 'Wave {n} — final wave!', boss: '⚠ Boss approaching!', bullCome: '⚠ The Bull Demon King arrives!\nSpells can’t hurt him!', immune: 'Immune to spells!', castleAt: 'Castle at {p}% health!',
     upgrade: 'Upgrade', maxLevel: 'Max level', sell: 'Sell', aimTitle: 'Which enemy to aim at',
-    stDamage: 'Damage', stRange: 'Range', stSpeed: 'Speed', stSplash: 'Splash', stSlow: 'Slow', stJumps: 'Jumps', stDps: 'Dmg/sec', stBurn: 'Burn', stCrit: 'Crit', yes: 'yes', crit: 'CRIT!', missTxt: 'Miss!', critX2: 'Critical hits deal double damage', bullMiss: 'The Bull Demon King missed your {name}!',
+    stDamage: 'Damage', stRange: 'Range', stSpeed: 'Speed', stSplash: 'Splash', stSlow: 'Slow', stJumps: 'Jumps', stDps: 'Dmg/sec', stBurn: 'Burn', stCrit: 'Crit', yes: 'yes', burnFmt: '{d}/s · {s}s', crit: 'CRIT!', missTxt: 'Miss!', critX2: 'Critical hits deal double damage', bullMiss: 'The Bull Demon King missed your {name}!',
     cHP: 'Health', cSpeed: 'Speed', cGold: 'Gold', cCastle: 'Castle damage', cFirst: 'First wave', cCost: 'Cost', cUpg: 'Upgrades', cCooldown: 'Cooldown', cRadius: 'Area', cTip: 'Tip',
     spd: { 4: 'Very fast', 3: 'Fast', 2: 'Medium', 1: 'Slow', 0: 'Very slow' }, sec: 's',
     noteEnemies: 'Health shown is for wave 1. Enemies get tougher every wave. Longer bar = more.', firstW: 'First appears on wave {n}', wholeMap: 'Whole map', costMax: '{a} ({b} maxed)', bDps: 'Damage/sec', bCost: 'Cost', bArea: 'Area', bSpellDmg: 'Damage (wave 1)', perBolt: '{a} ×14', l3: '{a} → {b}', lvl3Two: 'Level 3 fires 2 arrows', burnsOn: 'Keeps enemies burning', noteTowers: 'Solid bar = level 1, faded bar = level 3. Neighbouring tiles become unavailable after you build.', noteSpells: 'Spell damage grows a lot with each wave, keeping up with tougher enemies. Spells cannot hurt the Bull Demon King.',
     tname: { arrow: 'Arrow Tower', cannon: 'Cannon', frost: 'Frost Spire', lightning: 'Tesla Coil', flame: 'Dragon Flame' },
     tshort: { arrow: 'Arrow', cannon: 'Cannon', frost: 'Frost', lightning: 'Tesla', flame: 'Flame' },
-    tdesc: { arrow: 'Fast shots · hits flyers', cannon: 'Splash damage · can crit · ground only', frost: 'Ice shots slow a whole group · hits flyers', lightning: 'Zaps jump between enemies', flame: 'Burns groups · short range · ground only' },
+    tdesc: { arrow: 'Fast shots · hits flyers', cannon: 'Splash damage · can crit · ground only', frost: 'Ice shots slow a whole group · hits flyers', lightning: 'Zaps jump between enemies', flame: 'Sets groups on fire for 5 s · short range · ground only' },
     modes: { first: 'First', strong: 'Strongest', close: 'Closest' },
     spells: { meteor: { name: 'Meteor', desc: 'Big blast where you tap' }, frost: { name: 'Frost Nova', short: 'Frost', desc: 'Freezes enemies in place' }, storm: { name: 'Storm', desc: 'Lightning strikes all over' }, repair: { name: 'Repair', desc: 'Restore 25 castle health' } },
     tips: {
@@ -1992,10 +2004,10 @@ const I18N = {
       witch: { name: 'Witch', tags: [['Summoner', 'p']], desc: 'Three arrive on wave 15, one at a time (start, middle and end of the wave), and one more joins the Iron Warlords on the final wave. Every 10 seconds each one raises 3 skeletons.', tip: 'Kill the witches first or the skeletons never stop. Meteor works well on them.' },
       skeleton: { name: 'Skeleton', tags: [['Summoned', '']], desc: 'Raised by witches. Weak, walks at the witch’s pace, drops no gold and only does 1 damage to the castle.', tip: 'Splash towers like Cannon and Tesla clear them quickly.' },
       arrow: { tags: [['Hits flyers', 'p'], ['Cheap', 'g']], desc: 'Fires crossbow bolts quickly. Cheap, reliable and able to hit flying enemies. At level 3 it shoots two bolts at once.', tip: 'A great first tower.' },
-      cannon: { tags: [['Splash', 'r'], ['Ground only', '']], desc: 'Lobs exploding cannonballs that hurt every enemy in the blast. Some shots are critical hits that deal double damage (20% chance, 30% at level 3). Cannot hit flyers.', tip: 'Build it near a bend in the road, where enemies bunch up.' },
+      cannon: { tags: [['Splash', 'r'], ['Ground only', '']], desc: 'Lobs exploding cannonballs that hurt every enemy in the blast. Some shots are critical hits that deal double damage (5% chance at level 1, 10% at level 2, 15% at level 3). Cannot hit flyers.', tip: 'Build it near a bend in the road, where enemies bunch up.' },
       frost: { tags: [['Area slow', 'b'], ['Hits flyers', 'p']], desc: 'Fires one ice shard at a time. When it hits, a burst of frost slows every enemy around the target.', tip: 'Aim it where enemies bunch up, next to your strongest towers.' },
       lightning: { tags: [['Chains', 'p'], ['Hits flyers', 'p']], desc: 'Zaps an enemy, then the lightning jumps to others nearby.', tip: 'The bigger the crowd, the better. More jumps at higher levels.' },
-      flame: { tags: [['Burns', 'r'], ['Ground only', '']], desc: 'Breathes a stream of fire that burns groups up close and keeps them burning.', tip: 'Short range — build it right next to the road.' },
+      flame: { tags: [['Burns', 'r'], ['Ground only', '']], desc: 'Breathes a stream of fire that burns groups up close. Anything it touches keeps burning for 5 seconds, taking a little damage every second.', tip: 'Short range — build it right next to the road.' },
       meteor: { desc: 'Calls down a flaming meteor where you tap. Huge damage over a wide area and sets enemies on fire.', tip: 'Aim slightly ahead of a big group.' },
       frostS: { desc: 'Freezes every enemy in the area solid for about 3 seconds (bosses less).', tip: 'Freeze enemies inside your towers’ range.' },
       storm: { desc: 'Fourteen lightning bolts strike enemies all over the map within a few seconds.', tip: 'Best when lots of enemies are on the road.' },
@@ -2007,7 +2019,7 @@ const I18N = {
     how1: '<b>建造</b>先點下方的防禦塔，再點道路旁邊發光的格子。',
     how2: '<b>升級</b>點一下防禦塔，可以升級、賣掉，或改變它優先攻擊的敵人。',
     how3: '<b>法術</b>點法術，再點地圖施放。法術要花金幣，用完需要時間冷卻。',
-    how4: '<b>金幣</b>打倒敵人會掉金幣。每清完一波有獎勵金幣，城堡回復 5 血。一波怪全部出場後 20 秒就來下一波，提早開始還能多拿金幣。',
+    how4: '<b>金幣</b>打倒敵人會掉金幣。每清完一波有獎勵金幣，城堡回復 5 血。每 20 秒自動來一波，就算上一波還沒走完也會來；提早叫下一波還能多拿金幣。',
     how5: '<b>視角</b>拖曳可旋轉 · 雙指捏合或滾輪縮放 · 雙指拖曳或滑鼠右鍵拖曳可移動畫面。',
     easy: '簡單', normal: '普通', hard: '困難', play: '開始遊戲', codexOpen: '📖 圖鑑',
     keys: '按鍵：1–5 防禦塔 · Z X C V 法術 · 空白鍵 暫停 · F 速度 · N 下一波 · B 圖鑑 · Q/E 旋轉 · WASD 移動',
@@ -2023,13 +2035,13 @@ const I18N = {
     stormT: '⚡ 雷暴！', repaired: '城堡修復 +25', early: '提早開戰 +{g} 金幣', refund: '+{g} 金幣', tapTile: '請點發光的格子',
     buildStart: '開始佈防！\n先選下方的防禦塔，再點發光的格子。', waveClear: '第 {n} 波完成！\n+{g} 金幣', waveClearHeal: '第 {n} 波完成！\n+{g} 金幣 · 城堡 +{h}', waveN: '第 {n} 波', finalWave: '第 {n} 波 — 最後一波！', boss: '⚠ 首領來襲！', bullCome: '⚠ 牛魔王降臨！\n法術對牠無效！', immune: '免疫法術！', castleAt: '城堡只剩 {p}% 血量！',
     upgrade: '升級', maxLevel: '已滿級', sell: '賣出', aimTitle: '優先攻擊哪個敵人',
-    stDamage: '傷害', stRange: '射程', stSpeed: '攻速', stSplash: '爆炸範圍', stSlow: '減速', stJumps: '跳躍次數', stDps: '每秒傷害', stBurn: '燃燒', stCrit: '暴擊', yes: '有', crit: '暴擊！', missTxt: '沒打中！', critX2: '暴擊時傷害 ×2', bullMiss: '牛魔王沒打中你的{name}！',
+    stDamage: '傷害', stRange: '射程', stSpeed: '攻速', stSplash: '爆炸範圍', stSlow: '減速', stJumps: '跳躍次數', stDps: '每秒傷害', stBurn: '灼燒', stCrit: '暴擊', yes: '有', burnFmt: '每秒 {d} · {s} 秒', crit: '暴擊！', missTxt: '沒打中！', critX2: '暴擊時傷害 ×2', bullMiss: '牛魔王沒打中你的{name}！',
     cHP: '生命', cSpeed: '速度', cGold: '掉落金幣', cCastle: '城堡傷害', cFirst: '首次出現', cCost: '價格', cUpg: '升級費用', cCooldown: '冷卻', cRadius: '範圍', cTip: '提示',
     spd: { 4: '非常快', 3: '快', 2: '中等', 1: '慢', 0: '非常慢' }, sec: ' 秒',
     noteEnemies: '生命值以第 1 波為準，之後每一波敵人都會變強。長條越長代表數值越高。', firstW: '第 {n} 波開始出現', wholeMap: '全地圖', costMax: '{a}（升滿共 {b}）', bDps: '每秒傷害', bCost: '價格', bArea: '範圍', bSpellDmg: '傷害（第 1 波）', perBolt: '{a} ×14 道', l3: '{a} → {b}', lvl3Two: '3 級一次射 2 支箭', burnsOn: '會讓敵人持續燃燒', noteTowers: '實心長條是 1 級，淡色延伸是升到 3 級。蓋好塔之後，旁邊的格子就不能再蓋。', noteSpells: '法術傷害會隨波次大幅提升，跟得上越來越強的敵人。法術對牛魔王無效。',
     tname: { arrow: '箭塔', cannon: '加農砲', frost: '冰霜塔', lightning: '特斯拉電塔', flame: '龍焰塔' },
     tshort: { arrow: '箭塔', cannon: '加農砲', frost: '冰霜', lightning: '電塔', flame: '龍焰' },
-    tdesc: { arrow: '射速快 · 能打飛行敵人', cannon: '範圍爆炸 · 會暴擊 · 只打地面', frost: '命中時群體減速 · 能打飛行敵人', lightning: '閃電會跳到其他敵人', flame: '燒傷一群敵人 · 射程短 · 只打地面' },
+    tdesc: { arrow: '射速快 · 能打飛行敵人', cannon: '範圍爆炸 · 會暴擊 · 只打地面', frost: '命中時群體減速 · 能打飛行敵人', lightning: '閃電會跳到其他敵人', flame: '噴火並灼燒 5 秒 · 射程短 · 只打地面' },
     modes: { first: '最前面', strong: '最強', close: '最近' },
     spells: { meteor: { name: '隕石', desc: '在點擊處造成大爆炸' }, frost: { name: '冰霜新星', short: '冰凍', desc: '把範圍內的敵人凍住' }, storm: { name: '雷暴', desc: '閃電隨機劈向敵人' }, repair: { name: '修復', desc: '城堡回復 25 血量' } },
     tips: {
@@ -2046,10 +2058,10 @@ const I18N = {
       witch: { name: '女巫', tags: [['召喚師', 'p']], desc: '第 15 波會分批出現 3 個（波次開頭、中間、結尾各一個），最後一波也會有 1 個跟著鋼鐵督軍一起來。每 10 秒，每個女巫都會召喚 3 隻骷髏兵。', tip: '一定要先打倒女巫，不然骷髏兵會一直冒出來。隕石對她們很有效。' },
       skeleton: { name: '骷髏兵', tags: [['召喚物', '']], desc: '由女巫召喚。很脆弱，走速跟女巫一樣，不掉金幣，打到城堡只扣 1 血。', tip: '加農砲、特斯拉電塔這種範圍攻擊可以很快清掉。' },
       arrow: { tags: [['可打飛行', 'p'], ['便宜', 'g']], desc: '快速發射弩箭，便宜又可靠，也能打飛行敵人。3 級時一次射兩支箭。', tip: '很適合當第一座塔。' },
-      cannon: { tags: [['範圍傷害', 'r'], ['只打地面', '']], desc: '發射會爆炸的砲彈，炸傷範圍內所有敵人。有機會打出「暴擊」，傷害變兩倍（1 級 20%，3 級 30%）。打不到飛行敵人。', tip: '蓋在道路轉彎處，敵人會擠在一起。' },
+      cannon: { tags: [['範圍傷害', 'r'], ['只打地面', '']], desc: '發射會爆炸的砲彈，炸傷範圍內所有敵人。有機會打出「暴擊」，傷害變兩倍（1 級 5%、2 級 10%、3 級 15%）。打不到飛行敵人。', tip: '蓋在道路轉彎處，敵人會擠在一起。' },
       frost: { tags: [['範圍減速', 'b'], ['可打飛行', 'p']], desc: '一次發射一發冰晶，命中時炸出一圈寒氣，讓目標周圍的敵人一起變慢。', tip: '放在敵人容易擠在一起的地方，旁邊搭配主力防禦塔。' },
       lightning: { tags: [['連鎖', 'p'], ['可打飛行', 'p']], desc: '電擊一個敵人後，閃電會跳到附近其他敵人身上。', tip: '敵人越多越好用，等級越高跳越多次。' },
-      flame: { tags: [['燃燒', 'r'], ['只打地面', '']], desc: '近距離噴出火焰，燒傷一群敵人，還會讓它們持續燃燒。', tip: '射程短，要蓋在緊貼道路的位置。' },
+      flame: { tags: [['灼燒', 'r'], ['只打地面', '']], desc: '近距離噴出火焰，燒傷一群敵人。被燒到的敵人會「灼燒」5 秒，這段時間每秒受到一點傷害。', tip: '射程短，要蓋在緊貼道路的位置。' },
       meteor: { desc: '在你點擊的位置召喚火焰隕石，大範圍高傷害，還會讓敵人燃燒。', tip: '瞄準敵群稍微前面一點的位置。' },
       frostS: { desc: '把範圍內所有敵人凍住約 3 秒（首領時間較短）。', tip: '在防禦塔射程內凍住敵人最划算。' },
       storm: { desc: '幾秒內落下 14 道閃電，劈向全地圖的敵人。', tip: '道路上敵人很多的時候使用效果最好。' },
@@ -2473,7 +2485,7 @@ function towerStats(type, L) {
   if (type === 'cannon') return [[T('stDamage'), d.dmg[i]], [T('stSplash'), d.splash[i]], [T('stSpeed'), sp(d.rate[i])], [T('stCrit'), Math.round(d.crit[i] * 100) + '% ×2']];
   if (type === 'frost') return [[T('stDamage'), d.dmg[i]], [T('stSlow'), Math.round(d.slow[i] * 100) + '%'], [T('stRange'), d.range[i]]];
   if (type === 'lightning') return [[T('stDamage'), d.dmg[i]], [T('stJumps'), d.chain[i]], [T('stRange'), d.range[i]]];
-  return [[T('stDps'), d.dps[i]], [T('stRange'), d.range[i]], [T('stBurn'), T('yes')]];
+  return [[T('stDps'), d.dps[i]], [T('stRange'), d.range[i]], [T('stBurn'), T('burnFmt', { d: d.burn[i], s: d.burnT })]];
 }
 const uiS = { wave: '', pause: '', speed: '', tw: {}, sp: {} };
 function placeAboveBar(el) { el.style.bottom = ((barEl.offsetHeight || 80) + 14) + 'px'; }
@@ -2488,9 +2500,8 @@ function uiUpdate() {
   let wl, go = false;
   if (game.state === 'victory') wl = T('wVictory');
   else if (game.state === 'defeat') wl = T('wFallen');
-  else if (!game.breakOn) wl = T(game.wave >= MAX_WAVE ? 'wFinal' : 'wActive', { n: game.wave, m: game.spawnQ.length + aliveCount() });
   else if (game.wave < MAX_WAVE) { go = true; wl = T(game.wave === 0 ? 'wStart' : 'wNext', { n: game.wave + 1, s: Math.ceil(game.countdown) }) + ` <span class="bonus">+${Math.ceil(game.countdown * 2.5)}</span>`; }
-  else wl = T('wFinal', { m: aliveCount() });
+  else wl = T('wFinal', { m: game.spawnQ.length + aliveCount() });
   if (wl !== uiS.wave) { uiS.wave = wl; bWave.innerHTML = wl; bWave.className = 'panel' + (go ? ' go' : ''); bWave.disabled = !go; }
   const ps = game.paused ? '▶' : '❚❚'; if (ps !== uiS.pause) { uiS.pause = ps; bPause.textContent = ps; }
   const ss = game.speed + '×'; if (ss !== uiS.speed) { uiS.speed = ss; bSpeed.textContent = ss; }
@@ -2594,7 +2605,7 @@ function resetRun(mode = 'demo', diff = 'normal') {
   buildWorld(LAYOUTS[layoutIdx >> 1], (layoutIdx & 1) === 1);
   game = {
     mode, diff, state: 'play', wave: 0, gold: mode === 'play' ? DIFF[diff].gold : 140, kills: 0, castleHP: 100, time: 0, playT: 0, spawnQ: [], spawnT: 0, sinceEnd: 0,
-    plan: rand() < 0.5 ? 'win' : 'lose', mult: rnd(1.4, 1.6), depth: 0.4, p0: 1, endT: 0, booms: 0, fwT: 0, countdown: 30, speed: 1, paused: false,
+    plan: rand() < 0.5 ? 'win' : 'lose', mult: rnd(1.4, 1.6), depth: 0.4, p0: 1, endT: 0, booms: 0, fwT: 0, countdown: 30, wt: 0, lastCall: -9, speed: 1, paused: false,
     storm: null, spellCD: { meteor: 0, frost: 0, storm: 0, repair: 0 }, endShown: false, autoAI: false, pend: {}, breakOn: true, cleared: {},
   };
   ui.build = null; ui.spell = null; ui.sel = null; ui.selKey = null; ui.hintKey = 'x'; uiS.wave = ''; uiS.tw = {}; uiS.sp = {}; novaRing.visible = false; setGhost(null);
@@ -2689,7 +2700,7 @@ function renderCodex() {
       if (ty === 'frost') extra.push(`${T('stSlow')} ${Math.round(d.slow[0] * 100)}% → ${Math.round(d.slow[2] * 100)}%`, `${T('slowArea')} ${d.splash[0]} → ${d.splash[2]}`);
       if (ty === 'lightning') extra.push(`${T('stJumps')} ${d.chain[0]} → ${d.chain[2]}`);
       if (ty === 'cannon') extra.push(`${T('stCrit')} ${Math.round(d.crit[0] * 100)}% → ${Math.round(d.crit[2] * 100)}%`, T('critX2'));
-      if (ty === 'flame') extra.push(T('burnsOn'));
+      if (ty === 'flame') extra.push(`${T('stBurn')} ${T('burnFmt', { d: d.burn[0], s: d.burnT })} → ${T('burnFmt', { d: d.burn[2], s: d.burnT })}`);
       html += cxCard(img(ty + '1'), TNAME[ty], c.tags, c.desc, [
         [T('bDps'), T('l3', { a: Math.round(d1), b: Math.round(d3) }), d1 / mDps, d3 / mDps, BC.dps],
         [T('stRange'), T('l3', { a: d.range[0], b: d.range[2] }), d.range[0] / mR, d.range[2] / mR, BC.rng],
