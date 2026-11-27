@@ -74,7 +74,7 @@ body.playing .ui.hide{display:none!important}
 #toast.show{animation:toast 2.4s ease forwards}
 #fl{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
 #fl b{position:absolute;left:0;top:0;font-weight:900;font-size:1.3em;white-space:nowrap;opacity:0;text-shadow:0 2px 6px rgba(0,0,0,.85),0 0 2px #000;will-change:transform,opacity}
-#fl b.crit{color:#ffd23a;font-size:1.45em}#fl b.miss{color:#bfe9ff;font-size:1.1em}
+#fl b.crit{color:#ffd23a;font-size:1.45em}#fl b.heal{color:#7dff8e;font-size:1.15em}#fl b.miss{color:#bfe9ff;font-size:1.1em}
 #toast.warn{color:#ff8a6a}#toast.good{color:#8dffa6}#toast.tip{font-size:1.05em;color:#fff}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,10px) scale(.92)}10%{opacity:1;transform:translate(-50%,0) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-8px)}}
 .ov{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(8,10,22,.35),rgba(8,10,22,.72));padding:12px}
@@ -1136,7 +1136,7 @@ function spawnEnemy(type, at, wv) {
     type, d, vis, mat: vis.mat, root: vis.root, alive: true, s: at ? at.s : 0.3, off: at && at.off !== undefined ? at.off : (d.fly ? rnd(-0.5, 0.5) : rnd(-0.65, 0.65)) * (d.big ? 0.2 : 1),
     hp: d.hp * hpm, maxHp: d.hp * hpm, frozenT: 0, wave: w, speed: d.speed * rnd(0.93, 1.07), phase: rnd(0, TAU), yaw: 0, flash: 0, slowT: 0, slowA: 0, burnT: 0, burnD: 0, lastHit: -9,
     x: 0, y: GROUND, z: 0, fly: d.fly, alt: d.fly ? rnd(3.0, 3.6) : 0, stepSign: 1, barH: vis.rig.height + 0.28, cy: vis.rig.height * 0.5, barW: d.barW,
-    immune: !!d.immune, rise: at && at.rise ? at.rise : 0, sumT: type === 'witch' ? 10 : 0, smashT: 10, cast: 0,
+    regT: 5, immune: !!d.immune, rise: at && at.rise ? at.rise : 0, sumT: type === 'witch' ? 10 : 0, smashT: 10, cast: 0,
   };
   if (e.fly) { e.barH = 0.55; e.cy = 0; }
   placeEnemy(e, 0); enemies.push(e);
@@ -1183,6 +1183,13 @@ function updateSmashes(dt) {
     if (rand() < 0.5) debris.spawn(x, GROUND + 0.1, z, rnd(-1, 1), rnd(2, 4), rnd(-1, 1), 0.8, 0.14, 0.14, rgb(0x6b5a44), null, 14, 0.2, 0.3, 6, 1);
     if (k >= 1) { smashes.splice(i, 1); if (towers.includes(S.t)) { if (S.hit) destroyTower(S.t); else bullMiss(S.t); } }
   }
+}
+function bossRegen(e) {
+  // the Iron Warlord patches himself up: +5% of his max health (never above full)
+  const heal = Math.min(e.maxHp - e.hp, e.maxHp * 0.05); if (heal <= 0) return;
+  e.hp += heal;
+  for (let j = 0; j < 18; j++) { const a = j / 18 * TAU; glow.spawn(e.x + Math.cos(a) * 0.8, e.y + rnd(0.2, 1.5), e.z + Math.sin(a) * 0.8, 0, rnd(1, 2.4), 0, rnd(0.5, 0.9), rnd(0.08, 0.14), 0.02, [0.5, 1, 0.55], [0.1, 0.6, 0.2], -1, 0.5, 0, 4); }
+  floatText(e.x, e.y + e.cy * 2 + 0.6, e.z, '+' + Math.round(heal), 'heal'); sfx('heal', e.x, e.z, 0.35);
 }
 function summonSkeletons(e) {
   if (enemies.filter(o => o.alive && o.type === 'skeleton').length >= 36) return;
@@ -1244,6 +1251,7 @@ function updateEnemies(dt) {
     if (e.rise > 0) { e.rise = Math.max(0, e.rise - dt); sp = 0; }
     if (e.cast > 0) e.cast -= dt;
     if (e.type === 'witch' && e.s > 1) { e.sumT -= dt; if (e.sumT <= 0) { e.sumT = 10; summonSkeletons(e); } }
+    if (e.type === 'boss') { e.regT -= dt; if (e.regT <= 0) { e.regT = 5; bossRegen(e); } }
     if (e.type === 'bull' && e.s > 1) { e.smashT -= dt; if (e.smashT <= 0 && bullSmash(e)) e.smashT = BULL_CD; }
     if (e.frozenT > 0) { e.frozenT -= dt; sp = 0; if (rand() < dt * 8) glow.spawn(e.x + rnd(-.3, .3), e.y + e.cy * rnd(0.3, 1.6), e.z + rnd(-.3, .3), 0, 0.2, 0, 0.5, 0.07, 0.02, ICE0, ICE1); }
     e.s += sp * dt;
@@ -1494,6 +1502,9 @@ function makeWave(w) {
   }
   return q;
 }
+// a wave is "on the field" until every enemy of it (queued, walking, or summoned) is gone
+const MAX_ON_FIELD = 2;
+function wavesOnField() { let n = 0; if (game.pend) for (let w = 1; w <= game.wave; w++) if ((game.pend[w] || 0) > 0) n++; return n; }
 function startWave() {
   game.wave++;
   if (game.wave > 1 && game.mode !== 'play') game.gold += 30 + game.wave * 8;
@@ -1523,7 +1534,8 @@ function waveUpdate(dt) {
   if (game.mode === 'play') {
     game.wt += dt;
     while (game.spawnQ.length && game.spawnQ[0].at <= game.wt) { const q = game.spawnQ.shift(); spawnEnemy(q.type, null, q.wave); }
-    if (game.wave < MAX_WAVE) { game.countdown -= dt; if (game.countdown <= 0) startWave(); }
+    // the 20 s timer keeps running, but the next wave waits while two waves are still on the field
+    if (game.wave < MAX_WAVE) { game.countdown = Math.max(0, game.countdown - dt); if (game.countdown <= 0 && wavesOnField() < MAX_ON_FIELD) startWave(); }
     else if (!game.spawnQ.length && aliveCount() === 0) victory();
     return;
   }
@@ -1953,6 +1965,7 @@ function updateSpells(dt) {
 function callWave() {
   if (game.mode !== 'play' || game.state !== 'play' || !game.breakOn || game.wave >= MAX_WAVE) return;
   if (game.wt - game.lastCall < 1.5) return;   // ignore an accidental double tap
+  if (wavesOnField() >= MAX_ON_FIELD) { toast(T('fieldFull'), 'warn'); sfx('error'); return; }
   const bonus = Math.ceil(game.countdown * 2.5);
   if (bonus > 0) { game.gold += bonus; toast(T('early', { g: bonus }), 'good'); }
   startWave();
@@ -1965,7 +1978,7 @@ const I18N = {
     how1: '<b>Build</b>Pick a tower at the bottom, then tap a glowing tile beside the road.',
     how2: '<b>Upgrade</b>Tap a tower to upgrade it, sell it, or change which enemy it aims at.',
     how3: '<b>Spells</b>Tap a spell, then tap the map. Spells cost gold and need time to recharge.',
-    how4: '<b>Gold</b>Enemies drop coins. Every wave you clear pays a bonus and repairs the castle by 5. A new wave comes every 20 seconds, even if the last one is still marching in — call it early for extra gold.',
+    how4: '<b>Gold</b>Enemies drop coins. Every wave you clear pays a bonus and repairs the castle by 5. A new wave comes every 20 seconds, even if the last one is still marching in — but never more than 2 waves at once. Call it early for extra gold.',
     how5: '<b>View</b>Drag to spin · pinch or scroll to zoom · two fingers or right-drag to move around.',
     easy: 'Easy', normal: 'Normal', hard: 'Hard', play: 'Play', codexOpen: '📖 Codex',
     keys: 'Keys: 1–5 towers · Z X C V spells · Space pause · F speed · N next wave · B codex · Q/E spin · WASD move',
@@ -1981,7 +1994,7 @@ const I18N = {
     stormT: '⚡ Storm!', repaired: 'Castle repaired +25', early: 'Early call  +{g} gold', refund: '+{g} gold', tapTile: 'Tap one of the glowing tiles',
     buildStart: 'Build your defence!\nPick a tower below, then tap a glowing tile.', waveClear: 'Wave {n} cleared!\n+{g} gold', waveClearHeal: 'Wave {n} cleared!\n+{g} gold · castle +{h}', waveN: 'Wave {n}', finalWave: 'Wave {n} — final wave!', boss: '⚠ Boss approaching!', bullCome: '⚠ The Bull Demon King arrives!\nSpells can’t hurt him!', immune: 'Immune to spells!', castleAt: 'Castle at {p}% health!',
     upgrade: 'Upgrade', maxLevel: 'Max level', sell: 'Sell', aimTitle: 'Which enemy to aim at',
-    stDamage: 'Damage', stRange: 'Range', stSpeed: 'Speed', stSplash: 'Splash', stSlow: 'Slow', stJumps: 'Jumps', stDps: 'Dmg/sec', stBurn: 'Burn', stCrit: 'Crit', yes: 'yes', burnFmt: '{d}/s · {s}s', crit: 'CRIT!', missTxt: 'Miss!', critX2: 'Critical hits deal double damage', bullMiss: 'The Bull Demon King missed your {name}!',
+    stDamage: 'Damage', stRange: 'Range', stSpeed: 'Speed', stSplash: 'Splash', stSlow: 'Slow', stJumps: 'Jumps', stDps: 'Dmg/sec', stBurn: 'Burn', stCrit: 'Crit', yes: 'yes', wHoldT: '⏳ Wave {n} in {s}s · 2 waves on the field', wHold: '⏳ Wave {n} waits — 2 waves on the field', fieldFull: 'Two waves are already on the field!', burnFmt: '{d}/s · {s}s', crit: 'CRIT!', missTxt: 'Miss!', critX2: 'Critical hits deal double damage', bullMiss: 'The Bull Demon King missed your {name}!',
     cHP: 'Health', cSpeed: 'Speed', cGold: 'Gold', cCastle: 'Castle damage', cFirst: 'First wave', cCost: 'Cost', cUpg: 'Upgrades', cCooldown: 'Cooldown', cRadius: 'Area', cTip: 'Tip',
     spd: { 4: 'Very fast', 3: 'Fast', 2: 'Medium', 1: 'Slow', 0: 'Very slow' }, sec: 's',
     noteEnemies: 'Health shown is for wave 1. Enemies get tougher every wave. Longer bar = more.', firstW: 'First appears on wave {n}', wholeMap: 'Whole map', costMax: '{a} ({b} maxed)', bDps: 'Damage/sec', bCost: 'Cost', bArea: 'Area', bSpellDmg: 'Damage (wave 1)', perBolt: '{a} ×14', l3: '{a} → {b}', lvl3Two: 'Level 3 fires 2 arrows', burnsOn: 'Keeps enemies burning', noteTowers: 'Solid bar = level 1, faded bar = level 3. Neighbouring tiles become unavailable after you build.', noteSpells: 'Spell damage grows a lot with each wave, keeping up with tougher enemies. Spells cannot hurt the Bull Demon King.',
@@ -1999,7 +2012,7 @@ const I18N = {
       grunt: { name: 'Orc Warrior', tags: [['Armoured', 'b']], desc: 'Soldier with a shield and axe. Steadier and sturdier than goblins.', tip: 'When they bunch up, one Cannon shot hits several.' },
       brute: { name: 'Stone Golem', tags: [['Tanky', 'b'], ['Slow', '']], desc: 'A walking boulder with huge health. Every step shakes the ground.', tip: 'Slow it with Frost, then set towers to aim at “Strongest”.' },
       flyer: { name: 'Shadow Drake', tags: [['Flying', 'p']], desc: 'Flies above the road. Cannons and Flame towers cannot reach it.', tip: 'Arrow, Frost and Tesla towers can shoot it down.' },
-      boss: { name: 'Iron Warlord', tags: [['Boss', 'r'], ['Tanky', 'b']], desc: 'Arrives on waves 5, 13, 18 and 20 (three on the last one). Huge health and smashes the castle hard.', tip: 'Save Meteor and Frost Nova for it. Frost only works half as well on bosses.' },
+      boss: { name: 'Iron Warlord', tags: [['Boss', 'r'], ['Tanky', 'b'], ['Regen', 'g']], desc: 'Arrives on waves 5, 13, 18 and 20 (three on the last one). Huge health, heals 5% of it every 5 seconds, and smashes the castle hard.', tip: 'Kill it fast or it heals back up — save Meteor for it. Frost only works half as well on bosses.' },
       bull: { name: 'Bull Demon King', tags: [['Special boss', 'r'], ['Spell immune', 'p']], desc: 'Special boss of wave 10. Spells do nothing to him. When he walks past your towers he swings his club at one of them — at most once every 10 seconds, with a 60% chance to wreck it.', tip: 'Kill him fast — set towers to “Strongest”. Wrecked tiles can be built on again.' },
       witch: { name: 'Witch', tags: [['Summoner', 'p']], desc: 'Three arrive on wave 15, one at a time (start, middle and end of the wave), and three more come with the Iron Warlords on the final wave. Every 10 seconds each one raises 3 skeletons.', tip: 'Kill the witches first or the skeletons never stop. Meteor works well on them.' },
       skeleton: { name: 'Skeleton', tags: [['Summoned', '']], desc: 'Raised by witches. Weak, walks at the witch’s pace, drops no gold and only does 1 damage to the castle.', tip: 'Splash towers like Cannon and Tesla clear them quickly.' },
@@ -2019,7 +2032,7 @@ const I18N = {
     how1: '<b>建造</b>先點下方的防禦塔，再點道路旁邊發光的格子。',
     how2: '<b>升級</b>點一下防禦塔，可以升級、賣掉，或改變它優先攻擊的敵人。',
     how3: '<b>法術</b>點法術，再點地圖施放。法術要花金幣，用完需要時間冷卻。',
-    how4: '<b>金幣</b>打倒敵人會掉金幣。每清完一波有獎勵金幣，城堡回復 5 血。每 20 秒自動來一波，就算上一波還沒走完也會來；提早叫下一波還能多拿金幣。',
+    how4: '<b>金幣</b>打倒敵人會掉金幣。每清完一波有獎勵金幣，城堡回復 5 血。每 20 秒自動來一波，就算上一波還沒走完也會來，但場上最多同時兩波。提早叫下一波還能多拿金幣。',
     how5: '<b>視角</b>拖曳可旋轉 · 雙指捏合或滾輪縮放 · 雙指拖曳或滑鼠右鍵拖曳可移動畫面。',
     easy: '簡單', normal: '普通', hard: '困難', play: '開始遊戲', codexOpen: '📖 圖鑑',
     keys: '按鍵：1–5 防禦塔 · Z X C V 法術 · 空白鍵 暫停 · F 速度 · N 下一波 · B 圖鑑 · Q/E 旋轉 · WASD 移動',
@@ -2035,7 +2048,7 @@ const I18N = {
     stormT: '⚡ 雷暴！', repaired: '城堡修復 +25', early: '提早開戰 +{g} 金幣', refund: '+{g} 金幣', tapTile: '請點發光的格子',
     buildStart: '開始佈防！\n先選下方的防禦塔，再點發光的格子。', waveClear: '第 {n} 波完成！\n+{g} 金幣', waveClearHeal: '第 {n} 波完成！\n+{g} 金幣 · 城堡 +{h}', waveN: '第 {n} 波', finalWave: '第 {n} 波 — 最後一波！', boss: '⚠ 首領來襲！', bullCome: '⚠ 牛魔王降臨！\n法術對牠無效！', immune: '免疫法術！', castleAt: '城堡只剩 {p}% 血量！',
     upgrade: '升級', maxLevel: '已滿級', sell: '賣出', aimTitle: '優先攻擊哪個敵人',
-    stDamage: '傷害', stRange: '射程', stSpeed: '攻速', stSplash: '爆炸範圍', stSlow: '減速', stJumps: '跳躍次數', stDps: '每秒傷害', stBurn: '灼燒', stCrit: '暴擊', yes: '有', burnFmt: '每秒 {d} · {s} 秒', crit: '暴擊！', missTxt: '沒打中！', critX2: '暴擊時傷害 ×2', bullMiss: '牛魔王沒打中你的{name}！',
+    stDamage: '傷害', stRange: '射程', stSpeed: '攻速', stSplash: '爆炸範圍', stSlow: '減速', stJumps: '跳躍次數', stDps: '每秒傷害', stBurn: '灼燒', stCrit: '暴擊', yes: '有', wHoldT: '⏳ {s} 秒後第 {n} 波 · 場上已有 2 波', wHold: '⏳ 第 {n} 波等待中 · 場上已有 2 波', fieldFull: '場上已經有兩波敵人了！', burnFmt: '每秒 {d} · {s} 秒', crit: '暴擊！', missTxt: '沒打中！', critX2: '暴擊時傷害 ×2', bullMiss: '牛魔王沒打中你的{name}！',
     cHP: '生命', cSpeed: '速度', cGold: '掉落金幣', cCastle: '城堡傷害', cFirst: '首次出現', cCost: '價格', cUpg: '升級費用', cCooldown: '冷卻', cRadius: '範圍', cTip: '提示',
     spd: { 4: '非常快', 3: '快', 2: '中等', 1: '慢', 0: '非常慢' }, sec: ' 秒',
     noteEnemies: '生命值以第 1 波為準，之後每一波敵人都會變強。長條越長代表數值越高。', firstW: '第 {n} 波開始出現', wholeMap: '全地圖', costMax: '{a}（升滿共 {b}）', bDps: '每秒傷害', bCost: '價格', bArea: '範圍', bSpellDmg: '傷害（第 1 波）', perBolt: '{a} ×14 道', l3: '{a} → {b}', lvl3Two: '3 級一次射 2 支箭', burnsOn: '會讓敵人持續燃燒', noteTowers: '實心長條是 1 級，淡色延伸是升到 3 級。蓋好塔之後，旁邊的格子就不能再蓋。', noteSpells: '法術傷害會隨波次大幅提升，跟得上越來越強的敵人。法術對牛魔王無效。',
@@ -2053,7 +2066,7 @@ const I18N = {
       grunt: { name: '獸人戰士', tags: [['重裝', 'b']], desc: '拿著盾牌和斧頭的士兵，比哥布林更穩、更耐打。', tip: '它們擠在一起時，加農砲一發就能炸到好幾個。' },
       brute: { name: '石巨人', tags: [['高血量', 'b'], ['緩慢', '']], desc: '會走路的大石頭，血量非常多，每走一步地面都會震動。', tip: '先用冰霜減速，再把防禦塔目標改成「最強」集中攻擊。' },
       flyer: { name: '暗影飛龍', tags: [['飛行', 'p']], desc: '在道路上空飛行，加農砲和龍焰塔打不到它。', tip: '箭塔、冰霜塔和特斯拉電塔都能把它打下來。' },
-      boss: { name: '鋼鐵督軍', tags: [['首領', 'r'], ['高血量', 'b']], desc: '在第 5、13、18、20 波出現（最後一波有三個），血量很多，打到城堡會造成重創。', tip: '把隕石和冰霜新星留給它。冰霜對首領的效果只有一半。' },
+      boss: { name: '鋼鐵督軍', tags: [['首領', 'r'], ['高血量', 'b'], ['回血', 'g']], desc: '在第 5、13、18、20 波出現（最後一波有三個），血量很多，每 5 秒會恢復 5% 血量，打到城堡會造成重創。', tip: '要集中火力快速打倒，拖太久它會把血補回來。把隕石留給它。冰霜對首領的效果只有一半。' },
       bull: { name: '牛魔王', tags: [['特殊首領', 'r'], ['免疫法術', 'p']], desc: '第 10 波的特殊首領。法術對牠無效。走過防禦塔旁邊時會揮鐵棍槌塔，最多每 10 秒一次，有 60% 機率把塔槌壞。', tip: '要盡快打倒牠，把防禦塔目標改成「最強」。被槌壞的格子可以重新蓋。' },
       witch: { name: '女巫', tags: [['召喚師', 'p']], desc: '第 15 波會分批出現 3 個（波次開頭、中間、結尾各一個），最後一波也會再來 3 個，跟鋼鐵督軍一起出現。每 10 秒，每個女巫都會召喚 3 隻骷髏兵。', tip: '一定要先打倒女巫，不然骷髏兵會一直冒出來。隕石對她們很有效。' },
       skeleton: { name: '骷髏兵', tags: [['召喚物', '']], desc: '由女巫召喚。很脆弱，走速跟女巫一樣，不掉金幣，打到城堡只扣 1 血。', tip: '加農砲、特斯拉電塔這種範圍攻擊可以很快清掉。' },
@@ -2500,6 +2513,7 @@ function uiUpdate() {
   let wl, go = false;
   if (game.state === 'victory') wl = T('wVictory');
   else if (game.state === 'defeat') wl = T('wFallen');
+  else if (game.wave < MAX_WAVE && wavesOnField() >= MAX_ON_FIELD) wl = T(game.countdown > 0 ? 'wHoldT' : 'wHold', { n: game.wave + 1, s: Math.ceil(game.countdown) });
   else if (game.wave < MAX_WAVE) { go = true; wl = T(game.wave === 0 ? 'wStart' : 'wNext', { n: game.wave + 1, s: Math.ceil(game.countdown) }) + ` <span class="bonus">+${Math.ceil(game.countdown * 2.5)}</span>`; }
   else wl = T('wFinal', { m: game.spawnQ.length + aliveCount() });
   if (wl !== uiS.wave) { uiS.wave = wl; bWave.innerHTML = wl; bWave.className = 'panel' + (go ? ' go' : ''); bWave.disabled = !go; }
