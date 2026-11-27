@@ -1473,7 +1473,7 @@ function updateFireworks(dt) {
 // ================= WAVES =================
 const HPA = 0.2, HPB = 0.0275, WAVE_GAP = 20;
 const hpScale = w => 1 + HPA * (w - 1) + HPB * (w - 1) * (w - 1);
-const SPECIAL = { 5: [['boss', 1]], 10: [['bull', 1]], 13: [['boss', 1]], 15: [['witch', 3]], 18: [['boss', 1]], 20: [['boss', 2], ['witch', 1]] };
+const SPECIAL = { 5: [['boss', 1]], 10: [['bull', 1]], 13: [['boss', 1]], 15: [['witch', 3]], 18: [['boss', 1]], 20: [['boss', 3], ['witch', 3]] };
 function makeWave(w) {
   // capped wave size: 9 enemies on wave 1, never more than 34 (+ a boss every 5th wave)
   const total = Math.min(8 + Math.round(w * 1.3), 34);
@@ -1992,16 +1992,16 @@ const I18N = {
     spells: { meteor: { name: 'Meteor', desc: 'Big blast where you tap' }, frost: { name: 'Frost Nova', short: 'Frost', desc: 'Freezes enemies in place' }, storm: { name: 'Storm', desc: 'Lightning strikes all over' }, repair: { name: 'Repair', desc: 'Restore 25 castle health' } },
     tips: {
       1: 'Enemies follow the road to your castle.\nBuild towers beside the road!', 2: 'Flying drakes! Cannons and Flame\ntowers can’t hit them.', 3: 'Stone golems are tough.\nFrost slows them down.',
-      5: '⚠ The Iron Warlord is coming!\nSave gold for Meteor and Storm.', 10: '⚠ Special boss: Bull Demon King!\nImmune to spells, and he smashes towers!', 15: '⚠ Witches incoming, one by one!\nThey raise skeletons — take them down first.', 20: 'Final wave — two Iron Warlords and a Witch!\nEverything you’ve got!',
+      5: '⚠ The Iron Warlord is coming!\nSave gold for Meteor and Storm.', 10: '⚠ Special boss: Bull Demon King!\nImmune to spells, and he smashes towers!', 15: '⚠ Witches incoming, one by one!\nThey raise skeletons — take them down first.', 20: 'Final wave — three Iron Warlords and three Witches!\nEverything you’ve got!',
     },
     cx: {
       runner: { name: 'Goblin Runner', tags: [['Fast', 'g']], desc: 'Small and very fast. Comes in big packs, but goes down quickly.', tip: 'Arrow and Flame towers handle packs well.' },
       grunt: { name: 'Orc Warrior', tags: [['Armoured', 'b']], desc: 'Soldier with a shield and axe. Steadier and sturdier than goblins.', tip: 'When they bunch up, one Cannon shot hits several.' },
       brute: { name: 'Stone Golem', tags: [['Tanky', 'b'], ['Slow', '']], desc: 'A walking boulder with huge health. Every step shakes the ground.', tip: 'Slow it with Frost, then set towers to aim at “Strongest”.' },
       flyer: { name: 'Shadow Drake', tags: [['Flying', 'p']], desc: 'Flies above the road. Cannons and Flame towers cannot reach it.', tip: 'Arrow, Frost and Tesla towers can shoot it down.' },
-      boss: { name: 'Iron Warlord', tags: [['Boss', 'r'], ['Tanky', 'b']], desc: 'Arrives on waves 5, 13, 18 and 20 (two on the last one). Huge health and smashes the castle hard.', tip: 'Save Meteor and Frost Nova for it. Frost only works half as well on bosses.' },
+      boss: { name: 'Iron Warlord', tags: [['Boss', 'r'], ['Tanky', 'b']], desc: 'Arrives on waves 5, 13, 18 and 20 (three on the last one). Huge health and smashes the castle hard.', tip: 'Save Meteor and Frost Nova for it. Frost only works half as well on bosses.' },
       bull: { name: 'Bull Demon King', tags: [['Special boss', 'r'], ['Spell immune', 'p']], desc: 'Special boss of wave 10. Spells do nothing to him. When he walks past your towers he swings his club at one of them — at most once every 10 seconds, with a 60% chance to wreck it.', tip: 'Kill him fast — set towers to “Strongest”. Wrecked tiles can be built on again.' },
-      witch: { name: 'Witch', tags: [['Summoner', 'p']], desc: 'Three arrive on wave 15, one at a time (start, middle and end of the wave), and one more joins the Iron Warlords on the final wave. Every 10 seconds each one raises 3 skeletons.', tip: 'Kill the witches first or the skeletons never stop. Meteor works well on them.' },
+      witch: { name: 'Witch', tags: [['Summoner', 'p']], desc: 'Three arrive on wave 15, one at a time (start, middle and end of the wave), and three more come with the Iron Warlords on the final wave. Every 10 seconds each one raises 3 skeletons.', tip: 'Kill the witches first or the skeletons never stop. Meteor works well on them.' },
       skeleton: { name: 'Skeleton', tags: [['Summoned', '']], desc: 'Raised by witches. Weak, walks at the witch’s pace, drops no gold and only does 1 damage to the castle.', tip: 'Splash towers like Cannon and Tesla clear them quickly.' },
       arrow: { tags: [['Hits flyers', 'p'], ['Cheap', 'g']], desc: 'Fires crossbow bolts quickly. Cheap, reliable and able to hit flying enemies. At level 3 it shoots two bolts at once.', tip: 'A great first tower.' },
       cannon: { tags: [['Splash', 'r'], ['Ground only', '']], desc: 'Lobs exploding cannonballs that hurt every enemy in the blast. Some shots are critical hits that deal double damage (5% chance at level 1, 10% at level 2, 15% at level 3). Cannot hit flyers.', tip: 'Build it near a bend in the road, where enemies bunch up.' },
@@ -2046,16 +2046,16 @@ const I18N = {
     spells: { meteor: { name: '隕石', desc: '在點擊處造成大爆炸' }, frost: { name: '冰霜新星', short: '冰凍', desc: '把範圍內的敵人凍住' }, storm: { name: '雷暴', desc: '閃電隨機劈向敵人' }, repair: { name: '修復', desc: '城堡回復 25 血量' } },
     tips: {
       1: '敵人會沿著道路走向城堡。\n在道路旁邊蓋防禦塔！', 2: '飛龍來了！加農砲和龍焰塔\n打不到飛行敵人。', 3: '石巨人很耐打。\n用冰霜塔讓它變慢。',
-      5: '⚠ 鋼鐵督軍要來了！\n留點金幣給隕石和雷暴。', 10: '⚠ 特殊首領：牛魔王！\n法術無效，還會槌壞防禦塔！', 15: '⚠ 女巫會分批出現！\n她們會召喚骷髏兵，要優先打倒。', 20: '最後一波：兩個鋼鐵督軍加一個女巫！\n使出全力吧！',
+      5: '⚠ 鋼鐵督軍要來了！\n留點金幣給隕石和雷暴。', 10: '⚠ 特殊首領：牛魔王！\n法術無效，還會槌壞防禦塔！', 15: '⚠ 女巫會分批出現！\n她們會召喚骷髏兵，要優先打倒。', 20: '最後一波：三個鋼鐵督軍加三個女巫！\n使出全力吧！',
     },
     cx: {
       runner: { name: '哥布林疾行者', tags: [['快速', 'g']], desc: '個子小、跑超快，常常一大群衝過來，但很容易打倒。', tip: '箭塔和龍焰塔很適合對付成群的小怪。' },
       grunt: { name: '獸人戰士', tags: [['重裝', 'b']], desc: '拿著盾牌和斧頭的士兵，比哥布林更穩、更耐打。', tip: '它們擠在一起時，加農砲一發就能炸到好幾個。' },
       brute: { name: '石巨人', tags: [['高血量', 'b'], ['緩慢', '']], desc: '會走路的大石頭，血量非常多，每走一步地面都會震動。', tip: '先用冰霜減速，再把防禦塔目標改成「最強」集中攻擊。' },
       flyer: { name: '暗影飛龍', tags: [['飛行', 'p']], desc: '在道路上空飛行，加農砲和龍焰塔打不到它。', tip: '箭塔、冰霜塔和特斯拉電塔都能把它打下來。' },
-      boss: { name: '鋼鐵督軍', tags: [['首領', 'r'], ['高血量', 'b']], desc: '在第 5、13、18、20 波出現（最後一波有兩個），血量很多，打到城堡會造成重創。', tip: '把隕石和冰霜新星留給它。冰霜對首領的效果只有一半。' },
+      boss: { name: '鋼鐵督軍', tags: [['首領', 'r'], ['高血量', 'b']], desc: '在第 5、13、18、20 波出現（最後一波有三個），血量很多，打到城堡會造成重創。', tip: '把隕石和冰霜新星留給它。冰霜對首領的效果只有一半。' },
       bull: { name: '牛魔王', tags: [['特殊首領', 'r'], ['免疫法術', 'p']], desc: '第 10 波的特殊首領。法術對牠無效。走過防禦塔旁邊時會揮鐵棍槌塔，最多每 10 秒一次，有 60% 機率把塔槌壞。', tip: '要盡快打倒牠，把防禦塔目標改成「最強」。被槌壞的格子可以重新蓋。' },
-      witch: { name: '女巫', tags: [['召喚師', 'p']], desc: '第 15 波會分批出現 3 個（波次開頭、中間、結尾各一個），最後一波也會有 1 個跟著鋼鐵督軍一起來。每 10 秒，每個女巫都會召喚 3 隻骷髏兵。', tip: '一定要先打倒女巫，不然骷髏兵會一直冒出來。隕石對她們很有效。' },
+      witch: { name: '女巫', tags: [['召喚師', 'p']], desc: '第 15 波會分批出現 3 個（波次開頭、中間、結尾各一個），最後一波也會再來 3 個，跟鋼鐵督軍一起出現。每 10 秒，每個女巫都會召喚 3 隻骷髏兵。', tip: '一定要先打倒女巫，不然骷髏兵會一直冒出來。隕石對她們很有效。' },
       skeleton: { name: '骷髏兵', tags: [['召喚物', '']], desc: '由女巫召喚。很脆弱，走速跟女巫一樣，不掉金幣，打到城堡只扣 1 血。', tip: '加農砲、特斯拉電塔這種範圍攻擊可以很快清掉。' },
       arrow: { tags: [['可打飛行', 'p'], ['便宜', 'g']], desc: '快速發射弩箭，便宜又可靠，也能打飛行敵人。3 級時一次射兩支箭。', tip: '很適合當第一座塔。' },
       cannon: { tags: [['範圍傷害', 'r'], ['只打地面', '']], desc: '發射會爆炸的砲彈，炸傷範圍內所有敵人。有機會打出「暴擊」，傷害變兩倍（1 級 5%、2 級 10%、3 級 15%）。打不到飛行敵人。', tip: '蓋在道路轉彎處，敵人會擠在一起。' },
