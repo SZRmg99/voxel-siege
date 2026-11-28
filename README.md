@@ -9,13 +9,14 @@ A voxel-style 3D tower defence game built with Three.js. The whole game is a sin
 ## 怎麼玩 / How to play
 
 - 打開 `index.html`（需要網路，第一次會從 CDN 載入 Three.js）。
-- 選難度（簡單／普通／困難），按「開始遊戲」。
+- 選關卡（1-1、1-2）和難度（簡單／普通／困難），按「開始遊戲」。
+- **關卡 1-2** 比 1-1 難一點：道路比較短、怪物血量 ×1.1、第 10 波有 2 個鋼鐵督軍；第 20 波由**地獄龍**打頭陣，後面跟著鋼鐵督軍和女巫。
 - **建造**：點下方的防禦塔，再點道路旁發光的格子。
-- **升級**：點已經蓋好的塔，可以升級、賣出、改變優先攻擊目標（最前面／最強／最近）。
+- **升級**：點已經蓋好的塔，可以升級或賣出。防禦塔一律攻擊離自己最近的敵人（狙擊塔只打首領）。
 - **法術**：點法術再點地圖（隕石、冰霜新星）；雷暴、修復點了就施放。法術要花金幣並有冷卻時間。
 - **波次**：每 15 秒自動來一波，不管上一波的怪出完了沒（會一起衝過來），但場上最多同時 4 波；可以提早叫下一波拿額外金幣。共 20 波。
 - **每清完一波**：獎勵 20 + 5×N 金幣（城堡不會自己回血）。
-- **星數**：★ 通關；★★ 再加上打倒所有鋼鐵督軍（牛魔王不算）；★★★ 再加上城堡被打到不超過 2 次、血量高於 90。主選單的關卡 1-1 會顯示目前難度的最佳星數。
+- **星數**：★ 通關；★★ 再加上打倒所有鋼鐵督軍（牛魔王不算）；★★★ 再加上城堡被打到不超過 2 次、血量高於 90。主選單的關卡按鈕會顯示目前難度的最佳星數。關卡 1-2 的兩星條件是打倒所有鋼鐵督軍和地獄龍。
 - **計時器**：左上角顯示實際遊玩時間（暫停、看圖鑑時不算），結算畫面會顯示最終時間。
 - **聲音**：右上角 🔊 一鍵靜音；主選單和暫停畫面可以分別開關音樂、音效。第一次點畫面後才會開始有聲音（瀏覽器規定）。
 - **圖鑑**：右下角 📖，有所有怪物、防禦塔、法術的數值長條比較。
@@ -28,7 +29,7 @@ A voxel-style 3D tower defence game built with Three.js. The whole game is a sin
 | 旋轉、傾斜視角 | 單指拖曳 | 左鍵拖曳、Q/E |
 | 縮放 | 雙指捏合 | 滾輪、+/- |
 | 移動畫面 | 雙指拖曳 | 右鍵拖曳、WASD |
-| 防禦塔 / 法術 | 點按鈕 | 1–5 / Z X C V |
+| 防禦塔 / 法術 | 點按鈕 | 1–6 / Z X C V |
 | 暫停 / 速度 / 下一波 / 圖鑑 | 右上角按鈕 | 空白鍵 / F / N / B |
 | 靜音 | 右上角 🔊 | — |
 
@@ -36,10 +37,64 @@ A voxel-style 3D tower defence game built with Three.js. The whole game is a sin
 
 - `index.html` — 可以玩的遊戲版本（目前版本）
 - `autoplay.html` — 最初的自動對戰展示版（電腦自己玩，鏡頭自動運鏡）
+- `supabase/schema.sql` — 帳號系統的資料庫設定（貼到 Supabase 的 SQL Editor 執行一次）
+
+## 帳號系統設定 / Accounts setup
+
+帳號系統用 **Supabase**（幫你管資料庫和登入的服務，有免費方案）加上 **Google 登入**。
+還沒設定之前，遊戲照常可以玩，只是主選單不會出現「登入」和「排行榜」按鈕。
+
+> 名詞：**Supabase** 幫你代管資料庫和登入；**Google 登入（OAuth）** 讓 Google 幫你確認玩家身份，你的系統完全碰不到密碼；**GitHub Pages** 是 GitHub 免費幫你把網頁放到網路上。
+
+### 1. 開啟 GitHub Pages（讓遊戲有固定網址）
+1. 到這個 repo 的 **Settings → Pages**。
+2. Source 選 **Deploy from a branch**，Branch 選 **main**、資料夾 **/ (root)**，按 Save。
+3. 等 1～2 分鐘，網址會是 `https://szrmg99.github.io/voxel-siege/`。
+   （免費帳號的 GitHub Pages 需要 repo 是公開的。）
+
+### 2. 建立 Supabase 專案
+1. 到 [supabase.com](https://supabase.com) 註冊（可以直接用 GitHub 帳號登入），按 **New project**。
+2. 名稱隨意（例如 `voxel-defense`），設定一個資料庫密碼（自己保存好，**不要給任何人**），地區選離台灣近的（例如 Tokyo 或 Singapore）。
+3. 專案建好後，左邊選 **SQL Editor → New query**，把 `supabase/schema.sql` 整個檔案貼進去，按 **Run**。
+
+### 3. 設定 Google 登入
+1. 到 [Google Cloud Console](https://console.cloud.google.com)，建立一個專案。
+2. 設定 OAuth 同意畫面（Google Auth Platform → Branding / Audience）：應用程式名稱填「方塊塔防」，使用者類型選 **External（外部）**。設定好後把發布狀態改成 **In production（正式版）**，朋友才能登入（只用到 email 和名字，不需要 Google 審核）。
+3. 建立 OAuth 用戶端（Clients → Create client），類型選 **Web application**：
+   - **Authorized JavaScript origins**：`https://szrmg99.github.io`
+   - **Authorized redirect URIs**：貼上 Supabase 的 callback 網址（在 Supabase → **Authentication → Sign In / Providers → Google** 頁面上可以看到，長得像 `https://<你的專案ID>.supabase.co/auth/v1/callback`）
+4. 建好後會拿到 **Client ID** 和 **Client secret**，貼到 Supabase 的 Google 設定頁，打開 Google 登入並儲存。
+
+### 4. 設定 Supabase 的網址白名單
+**Authentication → URL Configuration**：
+- **Site URL**：`https://szrmg99.github.io/voxel-siege/`
+- **Redirect URLs**：加入同一個網址
+
+### 5. 把兩個公開的值填進遊戲
+在 Supabase 的 **Project Settings → API Keys**（或首頁的 Connect）找到：
+- **Project URL**（像 `https://abcdefghijkl.supabase.co`）
+- **Publishable key**（`sb_publishable_` 開頭）
+
+填到 `index.html` 裡的 `SUPABASE_URL` 和 `SUPABASE_KEY`。這兩個值本來就是公開的，安全靠的是資料庫規則。
+⚠️ **secret key（`sb_secret_` 開頭）、service_role key、資料庫密碼絕對不能放進遊戲或給別人。**
+
+### 安全設計重點
+- 每個人都能**讀**排行榜；只有本人能改自己的暱稱。
+- 成績不能直接寫進資料庫，只能透過 `submit_result()` 這個函式上傳：它用登入身份認人、檢查數字合理（星數 1～3、通關時間至少 60 秒），而且只保留更好的成績。
+- 排行榜上的暱稱一律當成純文字顯示，別人取的暱稱就算含有 HTML 也不會被執行。
+- 遊戲在玩家自己的瀏覽器裡跑，懂技術的人還是能送出「看起來合理」的假成績；朋友之間玩可以接受，真的有人亂來可以到 Supabase 的 Table Editor 把那筆刪掉。
 
 ## 版本紀錄 / Changelog
 
 版本號用 **v1.1、v1.2、v1.3…** 依序標記（最新的在最上面）。GitHub 上的 tag 也是同樣的名字。v1.2～v1.4 是建立這個 repo 之前的版本，所以沒有對應的 commit。
+
+### v1.18
+- **新關卡 1-2**：新的地圖（道路比較短，塔能打的時間比較少）、怪物血量 ×1.1、第 10 波沒有牛魔王，改成 2 個鋼鐵督軍
+- **新首領：地獄龍**（1-2 第 20 波）：會飛、血量 2600、擊殺 300 金幣、打到城堡扣 30 血；**每 7 秒**會吐火球燒毀一座牠飛過、**升級過（2 級以上）**的防禦塔；後面接著 3 個鋼鐵督軍和 2 個女巫
+- **新防禦塔：狙擊塔**：攻速超慢（每 4 → 3 秒一槍）、傷害超高（300 → 750）、射程超遠，**只打首領**（鋼鐵督軍、牛魔王、地獄龍）；兩個關卡都能用
+- 關卡 1-2 的兩星條件：打倒所有鋼鐵督軍和地獄龍
+- **帳號系統**（需要先完成上面的「帳號系統設定」）：Google 登入、星數和最佳時間雲端存檔、依關卡與難度分開的排行榜、自訂暱稱
+- 鍵盤 1–6 選防禦塔
 
 ### v1.17
 - 法術「修復」：每次城堡回復 **5** 血，價格 **100** 金幣
