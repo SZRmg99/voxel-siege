@@ -70,7 +70,7 @@ A voxel-style 3D tower defence game built with Three.js. The whole game is a sin
 - **Site URL**：`https://szrmg99.github.io/voxel-siege/`
 - **Redirect URLs**：加入同一個網址
 
-### 5. 把兩個公開的值填進遊戲
+### 5. 把兩個公開的值填進遊戲（✅ 已完成）
 在 Supabase 的 **Project Settings → API Keys**（或首頁的 Connect）找到：
 - **Project URL**（像 `https://abcdefghijkl.supabase.co`）
 - **Publishable key**（`sb_publishable_` 開頭）
@@ -87,6 +87,9 @@ A voxel-style 3D tower defence game built with Three.js. The whole game is a sin
 ## 版本紀錄 / Changelog
 
 版本號用 **v1.1、v1.2、v1.3…** 依序標記（最新的在最上面）。GitHub 上的 tag 也是同樣的名字。v1.2～v1.4 是建立這個 repo 之前的版本，所以沒有對應的 commit。
+
+### v1.20
+- 接上 Supabase 專案（Project URL 和 publishable key 已填進遊戲）：主選單出現「登入」和「排行榜」，網頁開啟次數改成所有人的總數。Google 登入要等 Google Cloud 那邊設定完才能用
 
 ### v1.19
 - **狙擊塔傷害下修**：每槍 1 級 100、2 級 160、3 級 250（3 級是原本的 1/3，升級仍然會變強）
