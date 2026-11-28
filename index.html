@@ -101,6 +101,12 @@ body.playing .ui.hide{display:none!important}
 .lb-list{display:flex;flex-direction:column;gap:.25em;min-height:4em}.lb-msg{opacity:.65;font-size:.9em;padding:.6em 0}
 .lb-row{display:flex;gap:.5em;align-items:center;padding:.4em .55em;border-radius:8px;background:rgba(255,255,255,.05);font-size:.9em}.lb-row.me{background:rgba(255,210,58,.16);outline:1.5px solid var(--gold)}
 .lb-r{width:1.6em;font-weight:900;opacity:.75}.lb-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb-s{color:var(--gold);letter-spacing:.05em}.lb-t{width:4em;text-align:right;font-variant-numeric:tabular-nums;opacity:.85}
+#menu.show{flex-direction:column;gap:10px}#menu .card{max-height:calc(100% - 52px)}
+.social{display:flex;gap:.5em;justify-content:center;flex-wrap:wrap;flex:none}
+.social a{display:flex;align-items:center;gap:.4em;padding:.45em .8em;border-radius:999px;background:rgba(18,21,38,.78);border:1px solid rgba(255,255,255,.14);color:#fff;text-decoration:none;font-weight:700;font-size:.85em;backdrop-filter:blur(6px)}
+.social a:hover{border-color:var(--gold)}
+.social .si{display:inline-flex;align-items:center;justify-content:center;width:1.55em;height:1.55em;border-radius:6px;font-size:.75em;font-weight:900;color:#fff}
+.social .yt{background:#e5302a}.social .gh{background:#3a3f4b;font-size:.62em}.social .ig{background:linear-gradient(135deg,#f9a33a,#e1306c,#7b3ff2)}
 .visits{font-size:.78em;opacity:.65;margin:.1em 0 .25em;text-align:center;min-height:1em}
 .end-acc{font-size:.8em;opacity:.7;margin:-.2em 0 .5em;min-height:1em}
 .stage-btn{width:100%;display:flex;align-items:center;gap:.55em;padding:.6em .8em;border-radius:11px;background:rgba(255,210,58,.12);border:1.5px solid var(--gold);font-weight:800}
@@ -201,6 +207,11 @@ body.playing .ui.hide{display:none!important}
 <button id="bMenuCodex" class="sec" data-i18n="codexOpen">📖 Codex</button>
 <div class="visits" id="visits"></div>
 <div class="keys" data-i18n="keys">Keys: 1–6 towers · Z X C V spells · Space pause · F speed · N next wave · Q/E spin · WASD move</div>
+</div>
+<div class="social">
+<a href="https://www.youtube.com/@shirozakeru/videos" target="_blank" rel="noopener"><span class="si yt">▶</span>YouTube</a>
+<a href="https://github.com/SZRmg99" target="_blank" rel="noopener"><span class="si gh">&lt;/&gt;</span>GitHub</a>
+<a href="https://www.instagram.com/szr._.yt/" target="_blank" rel="noopener"><span class="si ig">◎</span>@szr._.yt</a>
 </div></div>
 <div id="pausem" class="ov"><div class="card panel"><div class="logo2" data-i18n="paused">Paused</div><div class="snd"><button data-snd="music">🎵</button><button data-snd="sfx">🔊</button></div><div class="row2"><button id="bResume" class="big" data-i18n="resume">Resume</button><button id="bRestart" class="sec" data-i18n="restart">Restart</button><button id="bQuit" class="sec" data-i18n="quit">Quit to menu</button></div></div></div>
 <div id="end" class="ov"><div class="card panel"><div id="endT" class="logo2">Victory!</div><div id="stars"></div><div id="starL" class="starl"></div><div id="endS" class="stats"></div><div id="endAcc" class="end-acc"></div><div class="row2"><button id="bAgain" class="big" data-i18n="again">Play again</button><button id="bMenu" class="sec" data-i18n="menu">Menu</button></div></div></div>

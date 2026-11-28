@@ -88,6 +88,9 @@ A voxel-style 3D tower defence game built with Three.js. The whole game is a sin
 
 版本號用 **v1.1、v1.2、v1.3…** 依序標記（最新的在最上面）。GitHub 上的 tag 也是同樣的名字。v1.2～v1.4 是建立這個 repo 之前的版本，所以沒有對應的 commit。
 
+### v1.22
+- 主選單下方加上作者連結：YouTube、GitHub、Instagram（@szr._.yt），點了會開新分頁
+
 ### v1.21
 - **關卡 1-1 不能使用狙擊塔**：1-1 的防禦塔列表不會出現狙擊塔（鍵盤 6 也沒反應），從 1-2 開始才能蓋；圖鑑裡也有註明
 - 新增 `privacy.html`（隱私權政策）和 `terms.html`（服務條款），Google 登入設定需要用到
