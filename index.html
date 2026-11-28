@@ -81,7 +81,8 @@ body.playing .ui.hide{display:none!important}
 .ov{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(8,10,22,.35),rgba(8,10,22,.72));padding:12px}
 .ov.show{display:flex}
 .card{width:min(30em,100%);max-height:100%;overflow:auto;padding:1.2em 1.3em;text-align:center}
-.logo{font-weight:900;font-size:2.4em;letter-spacing:.06em;line-height:1;text-shadow:0 3px 0 #7a3b12,0 6px 14px rgba(0,0,0,.5);color:#ffd88a}
+.logo{font-weight:900;font-size:2.4em;letter-spacing:.06em;line-height:1;text-shadow:0 3px 0 #7a3b12,0 6px 14px rgba(0,0,0,.5);color:#ffd88a;margin:.15em 0 .45em;display:flex;justify-content:center}
+#logoC{image-rendering:pixelated;image-rendering:crisp-edges;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 .logo span{color:#fff;margin-left:.25em}
 .logo2{font-weight:900;font-size:2em;margin-bottom:.3em;color:#ffd88a;text-shadow:0 3px 0 #7a3b12}
 .sub{opacity:.8;margin:.4em 0 .8em}
@@ -92,6 +93,7 @@ body.playing .ui.hide{display:none!important}
 .stg{margin:.1em 0 .6em}.stl{font-size:.78em;opacity:.7;font-weight:800;margin-bottom:.3em;text-align:left}
 .stgs{display:flex;gap:.4em}.stgs button{flex:1;padding:.45em .2em;border-radius:9px;background:rgba(255,255,255,.08);border:1.5px solid transparent;display:flex;flex-direction:column;align-items:center;gap:.1em}
 .stgs button b{font-size:1.05em}.stgs button i{font-style:normal;font-size:.72em;opacity:.75}
+.stgs .sst{font-size:.82em;letter-spacing:.08em;color:var(--gold)}.stgs .sst .dim{color:rgba(255,255,255,.22)}
 .stgs button.on{border-color:var(--gold);background:rgba(255,210,58,.16)}.stgs button.lock{opacity:.45}
 .stgs button.shake{animation:shk .35s}@keyframes shk{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 .diff button{flex:1;padding:.55em;border-radius:9px;background:rgba(255,255,255,.08);font-weight:800;border:1.5px solid transparent}
@@ -106,6 +108,7 @@ body.playing .ui.hide{display:none!important}
 .stats b{display:block;font-size:1.3em}
 #stars{font-size:2em;letter-spacing:.15em;color:var(--gold);text-shadow:0 2px 6px rgba(0,0,0,.5)}
 #stars .dim{color:rgba(255,255,255,.2)}
+.starl{text-align:left;font-size:.82em;margin:.3em 0 .6em;display:flex;flex-direction:column;gap:.25em}.starl div{display:flex;gap:.45em;align-items:baseline}.starl .k{color:var(--gold);flex:none}.starl .n{opacity:.4}.starl .x{opacity:.6;font-size:.9em}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:6}
 #bCodex{right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));width:3.7em;height:3.9em;border-radius:12px;flex-direction:column;align-items:center;justify-content:center;gap:.15em;font-weight:800}
 #bCodex .gl{font-size:1.55em;line-height:1}#bCodex .nm{font-size:.7em;white-space:nowrap}
@@ -166,9 +169,8 @@ body.playing .ui.hide{display:none!important}
 <div id="toast"></div>
 <div id="menu" class="ov show"><div class="card panel">
 <div class="lang"><button data-l="en">EN</button><button data-l="zh">中文</button></div>
-<div class="logo" data-i18n-html="logo">VOXEL<span>DEFENSE</span></div>
-<div class="sub" data-i18n="sub">Hold the castle for 20 waves</div>
-<div class="stg"><div class="stl" data-i18n="stage">Stage</div><div class="stgs"><button data-s="1-1" class="on"><b>1-1</b><i data-i18n="st11">20 waves</i></button><button data-s="1-2" class="lock"><b>🔒 1-2</b><i data-i18n="soon">Coming soon...</i></button><button data-s="1-3" class="lock"><b>🔒 1-3</b><i data-i18n="soon">Coming soon...</i></button></div></div>
+<div class="logo" id="logo"><canvas id="logoC" width="1" height="1"></canvas></div>
+<div class="stg"><div class="stl" data-i18n="stage">Stage</div><div class="stgs"><button data-s="1-1" class="on"><b>1-1</b><span class="sst" id="sst11">☆☆☆</span></button><button data-s="1-2" class="lock"><b>🔒 1-2</b><i data-i18n="soon">Coming soon...</i></button><button data-s="1-3" class="lock"><b>🔒 1-3</b><i data-i18n="soon">Coming soon...</i></button></div></div>
 <ul class="how">
 <li data-i18n-html="how1"><b>Build</b>Pick a tower at the bottom, then tap a glowing tile beside the road.</li>
 <li data-i18n-html="how2"><b>Upgrade</b>Tap a tower to upgrade it, sell it, or change which enemy it aims at.</li>
@@ -183,7 +185,7 @@ body.playing .ui.hide{display:none!important}
 <div class="keys" data-i18n="keys">Keys: 1–5 towers · Z X C V spells · Space pause · F speed · N next wave · Q/E spin · WASD move</div>
 </div></div>
 <div id="pausem" class="ov"><div class="card panel"><div class="logo2" data-i18n="paused">Paused</div><div class="snd"><button data-snd="music">🎵</button><button data-snd="sfx">🔊</button></div><div class="row2"><button id="bResume" class="big" data-i18n="resume">Resume</button><button id="bRestart" class="sec" data-i18n="restart">Restart</button><button id="bQuit" class="sec" data-i18n="quit">Quit to menu</button></div></div></div>
-<div id="end" class="ov"><div class="card panel"><div id="endT" class="logo2">Victory!</div><div id="stars"></div><div id="endS" class="stats"></div><div class="row2"><button id="bAgain" class="big" data-i18n="again">Play again</button><button id="bMenu" class="sec" data-i18n="menu">Menu</button></div></div></div>
+<div id="end" class="ov"><div class="card panel"><div id="endT" class="logo2">Victory!</div><div id="stars"></div><div id="starL" class="starl"></div><div id="endS" class="stats"></div><div class="row2"><button id="bAgain" class="big" data-i18n="again">Play again</button><button id="bMenu" class="sec" data-i18n="menu">Menu</button></div></div></div>
 <div id="codex" class="ov"><div class="card panel"><div class="cx-hd"><div class="logo2" data-i18n="codexT">Codex</div><button id="cxClose" class="cx-x">✕</button></div><div class="tabs"><button data-t="enemies" data-i18n="tabEnemies">Enemies</button><button data-t="towers" data-i18n="tabTowers">Towers</button><button data-t="spells" data-i18n="tabSpells">Spells</button></div><div id="cxList" class="cx-list"></div><div id="cxNote" class="cx-note"></div></div></div>
 <div id="fade"></div>
 <script type="module">
@@ -1284,7 +1286,7 @@ function updateEnemies(dt) {
     if (e.type === 'bull' && e.s > 1) { e.smashT -= dt; if (e.smashT <= 0 && bullSmash(e)) e.smashT = BULL_CD; }
     if (e.frozenT > 0) { e.frozenT -= dt; sp = 0; if (rand() < dt * 8) glow.spawn(e.x + rnd(-.3, .3), e.y + e.cy * rnd(0.3, 1.6), e.z + rnd(-.3, .3), 0, 0.2, 0, 0.5, 0.07, 0.02, ICE0, ICE1); }
     e.s += sp * dt;
-    if (e.s >= world.endS) { e.alive = false; removeEnemyVis(e); castleHit(e.d.dmg); onEnemyGone(e); continue; }
+    if (e.s >= world.endS) { e.alive = false; removeEnemyVis(e); if (e.type === 'boss') game.lordLeaks++; castleHit(e.d.dmg); onEnemyGone(e); continue; }
     placeEnemy(e, dt);
     e.phase += dt * sp * e.vis.rig.freq; animEnemy(e);
     if (e.burnT > 0) {
@@ -1484,7 +1486,7 @@ function updateProjectiles(dt) {
 // ================= CASTLE =================
 function castleHit(dmg) {
   if (game.state !== 'play') return;
-  const prevHP = game.castleHP; game.castleHP = Math.max(0, game.castleHP - dmg);
+  const prevHP = game.castleHP; game.castleHP = Math.max(0, game.castleHP - dmg); if (game.mode === 'play') game.castleHits++;
   if (game.mode === 'play') for (const th of [75, 50, 25]) if (prevHP > th && game.castleHP <= th && game.castleHP > 0) toast(T('castleAt', { p: th }), 'warn');
   if (game.mode === 'demo') { game.mult *= game.plan === 'win' ? (1 - dmg * 0.008) : (1 - dmg * 0.002); game.depth += (1.1 - game.depth) * 0.12; }
   dir.lastCastleHit = game.time; sfx('castleHit');
@@ -1514,7 +1516,7 @@ function updateFireworks(dt) {
 }
 
 // ================= WAVES =================
-const HPA = 0.15, HPB = 0.005, WAVE_GAP = 15;
+const HPA = 0.1, HPB = 0.005, WAVE_GAP = 15;
 const hpScale = w => 1 + HPA * (w - 1) + HPB * (w - 1) * (w - 1);
 const SPECIAL = { 5: [['boss', 1]], 10: [['bull', 1], ['boss', 1]], 13: [['boss', 2]], 15: [['witch', 3]], 18: [['boss', 2]], 20: [['boss', 3], ['witch', 2]] };
 function makeWave(w) {
@@ -1593,9 +1595,8 @@ function onEnemyGone(e) {
 function waveCleared(w) {
   if (game.mode !== 'play' || game.state !== 'play' || game.cleared[w] || w >= MAX_WAVE) return;
   game.cleared[w] = true;
-  const bonus = 20 + w * 5, before = game.castleHP;
-  game.gold += bonus; game.castleHP = Math.min(100, game.castleHP + 5);
-  const healed = Math.round(game.castleHP - before);
+  const bonus = 20 + w * 5, healed = 0;   // the castle no longer repairs itself between waves
+  game.gold += bonus;
   if (healed > 0) { const c = world.castle; for (let i = 0; i < 50; i++) glow.spawn(c.cx + rnd(-4, 4), GROUND + rnd(0, 5), c.cz + rnd(-4, 4), 0, rnd(1, 3), 0, rnd(0.8, 1.3), rnd(0.08, 0.14), 0.02, [0.5, 1, 0.55], GOLD1, -1, 0.5, 0, 4); }
   toast(T(healed > 0 ? 'waveClearHeal' : 'waveClear', { n: w, g: bonus, h: healed }), 'good'); sfx('waveClear');
 }
@@ -2011,11 +2012,11 @@ function callWave() {
 // ================= LANGUAGES (English / 繁體中文) =================
 const I18N = {
   en: {
-    logo: 'VOXEL<span>DEFENSE</span>', sub: 'Hold the castle for 20 waves', stage: 'Stage', st11: '20 waves', soon: 'Coming soon...', sStage: 'Stage',
+    logoA: 'VOXEL', logoB: 'DEFENSE', stage: 'Stage', soon: 'Coming soon...', sStage: 'Stage', sHits: 'Castle hits', bestStars: 'Best stars on this difficulty', star1: 'Clear the stage', star2: 'Defeat every Iron Warlord (the Bull Demon King doesn’t count)', star3: 'Castle hit no more than 2 times and above 90 HP', star3x: 'hit {n} times · {hp} HP',
     how1: '<b>Build</b>Pick a tower at the bottom, then tap a glowing tile beside the road.',
     how2: '<b>Upgrade</b>Tap a tower to upgrade it, sell it, or change which enemy it aims at.',
     how3: '<b>Spells</b>Tap a spell, then tap the map. Spells cost gold and need time to recharge.',
-    how4: '<b>Gold</b>Enemies drop coins. Every wave you clear pays a bonus and repairs the castle by 5. A new wave comes every 15 seconds, even if the last one is still marching in — but never more than 4 waves at once. Call it early for extra gold.',
+    how4: '<b>Gold</b>Enemies drop coins. Every wave you clear pays a bonus (the castle does not repair itself). A new wave comes every 15 seconds, even if the last one is still marching in — but never more than 4 waves at once. Call it early for extra gold.',
     how5: '<b>View</b>Drag to spin · pinch or scroll to zoom · two fingers or right-drag to move around.',
     easy: 'Easy', normal: 'Normal', hard: 'Hard', play: 'Play', codexOpen: '📖 Codex',
     keys: 'Keys: 1–5 towers · Z X C V spells · Space pause · F speed · N next wave · B codex · Q/E spin · WASD move',
@@ -2065,11 +2066,11 @@ const I18N = {
     },
   },
   zh: {
-    logo: '方塊<span>塔防</span>', sub: '守住城堡，撐過 20 波敵人', stage: '關卡', st11: '20 波', soon: '敬請期待...', sStage: '關卡',
+    logoA: '方塊', logoB: '塔防', stage: '關卡', soon: '敬請期待...', sStage: '關卡', sHits: '城堡被打到', bestStars: '這個難度的最佳星數', star1: '通關', star2: '打倒所有鋼鐵督軍（牛魔王不算）', star3: '城堡被打到不超過 2 次，而且血量高於 90', star3x: '被打到 {n} 次 · 剩 {hp} 血',
     how1: '<b>建造</b>先點下方的防禦塔，再點道路旁邊發光的格子。',
     how2: '<b>升級</b>點一下防禦塔，可以升級、賣掉，或改變它優先攻擊的敵人。',
     how3: '<b>法術</b>點法術，再點地圖施放。法術要花金幣，用完需要時間冷卻。',
-    how4: '<b>金幣</b>打倒敵人會掉金幣。每清完一波有獎勵金幣，城堡回復 5 血。每 15 秒自動來一波，就算上一波還沒走完也會來，但場上最多同時 4 波。提早叫下一波還能多拿金幣。',
+    how4: '<b>金幣</b>打倒敵人會掉金幣。每清完一波有獎勵金幣（城堡不會自己回血）。每 15 秒自動來一波，就算上一波還沒走完也會來，但場上最多同時 4 波。提早叫下一波還能多拿金幣。',
     how5: '<b>視角</b>拖曳可旋轉 · 雙指捏合或滾輪縮放 · 雙指拖曳或滑鼠右鍵拖曳可移動畫面。',
     easy: '簡單', normal: '普通', hard: '困難', play: '開始遊戲', codexOpen: '📖 圖鑑',
     keys: '按鍵：1–5 防禦塔 · Z X C V 法術 · 空白鍵 暫停 · F 速度 · N 下一波 · B 圖鑑 · Q/E 旋轉 · WASD 移動',
@@ -2527,7 +2528,7 @@ function buildUI() {
     if (b.classList.contains('lock')) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); sfx('error'); return; }
     for (const o of document.querySelectorAll('.stgs button')) o.classList.toggle('on', o === b);
   });
-  for (const b of document.querySelectorAll('.diff button')) b.addEventListener('click', () => { curDiff = b.getAttribute('data-d'); for (const o of document.querySelectorAll('.diff button')) o.classList.toggle('on', o === b); });
+  for (const b of document.querySelectorAll('.diff button')) b.addEventListener('click', () => { curDiff = b.getAttribute('data-d'); refreshStageStars(); for (const o of document.querySelectorAll('.diff button')) o.classList.toggle('on', o === b); });
   $('bPlay').addEventListener('click', () => startGame(curDiff));
   $('bResume').addEventListener('click', togglePause);
   $('bRestart').addEventListener('click', () => startGame(curDiff));
@@ -2626,7 +2627,7 @@ let curDiff = 'normal';
 const OVS = ['menu', 'pausem', 'end', 'codex'];
 function showOv(id) { for (const o of OVS) $(o).className = 'ov' + (o === id ? ' show' : ''); ui.modal = !!id; if (id) { pts.clear(); gest = null; } }
 function startGame(diff) { showOv(null); ui.modal = true; startFade(() => { resetRun('play', diff); ui.modal = false; }); }
-function goMenu() { showOv(null); ui.modal = true; startFade(() => { resetRun('demo'); showOv('menu'); }); }
+function goMenu() { showOv(null); ui.modal = true; startFade(() => { resetRun('demo'); refreshStageStars(); showOv('menu'); }); }
 function togglePause() { if (game.mode !== 'play' || game.state !== 'play') return; game.paused = !game.paused; showOv(game.paused ? 'pausem' : null); }
 function toggleSpeed() { if (game.mode !== 'play') return; game.speed = game.speed === 1 ? 2 : game.speed === 2 ? 3 : 1; }
 function onGameEnd(win) {
@@ -2635,11 +2636,25 @@ function onGameEnd(win) {
   const c = world.castle; focusOn(c.cx - 2, c.cz, win ? 30 : 24);
   toast(T(win ? 'victoryT' : 'fallenT'), win ? 'good' : 'warn'); sfx(win ? 'victory' : 'defeat');
 }
+// ---- stars: ★ clear the stage · ★★ also defeat every Iron Warlord (the Bull doesn't count)
+//      ★★★ also: castle hit no more than 2 times and still above 90 HP
+function starChecks() {
+  const win = game.state === 'victory';
+  const c1 = win, c2 = win && game.lordLeaks === 0, c3 = c2 && game.castleHits <= 2 && game.castleHP > 90;
+  return { win, n: c3 ? 3 : c2 ? 2 : c1 ? 1 : 0, list: [[c1, T('star1')], [c2, T('star2')], [c3, T('star3'), T('star3x', { n: game.castleHits, hp: Math.ceil(game.castleHP) })]] };
+}
+const STAR_KEY = 'voxelDefenseStars';
+function loadStars() { try { return JSON.parse(localStorage.getItem(STAR_KEY) || '{}') || {}; } catch (err) { return {}; } }
+function saveBest(stage, diff, n) { const S = loadStars(); S[stage] = S[stage] || {}; if (n > (S[stage][diff] || 0)) { S[stage][diff] = n; try { localStorage.setItem(STAR_KEY, JSON.stringify(S)); } catch (err) { } } }
+const starStr = n => '★'.repeat(n) + `<span class="dim">${'★'.repeat(3 - n)}</span>`;
+function refreshStageStars() { const el = $('sst11'); if (!el) return; const n = ((loadStars()['1-1'] || {})[curDiff]) || 0; el.innerHTML = starStr(n); el.title = T('bestStars'); }
 function showEnd() {
-  const win = game.state === 'victory', stars = win ? (game.castleHP >= 80 ? 3 : game.castleHP >= 40 ? 2 : 1) : 0;
+  const S = starChecks(), win = S.win, stars = S.n;
+  if (win) saveBest(game.stage, game.diff, stars);
   $('endT').textContent = T(win ? 'victory' : 'fallen');
-  $('stars').innerHTML = win ? '★'.repeat(stars) + `<span class="dim">${'★'.repeat(3 - stars)}</span>` : '';
-  $('endS').innerHTML = [[T('sStage'), game.stage], [T('sTime'), fmtTime(game.playT)], [T('sWaves'), `${game.wave} / ${MAX_WAVE}`], [T('sDefeated'), game.kills], [T('sCastle'), Math.ceil(game.castleHP)], [T('sDiff'), T(game.diff)]].map(s => `<div>${s[0]}<b>${s[1]}</b></div>`).join('');
+  $('stars').innerHTML = starStr(stars);
+  $('starL').innerHTML = S.list.map((c, i) => `<div class="${c[0] ? '' : 'n'}"><span class="k">${c[0] ? '★' : '☆'}</span><span>${c[1]}${c[2] ? ` <span class="x">(${c[2]})</span>` : ''}</span></div>`).join('');
+  $('endS').innerHTML = [[T('sStage'), game.stage], [T('sTime'), fmtTime(game.playT)], [T('sWaves'), `${game.wave} / ${MAX_WAVE}`], [T('sDefeated'), game.kills], [T('sCastle'), Math.ceil(game.castleHP)], [T('sHits'), game.castleHits], [T('sDiff'), T(game.diff)]].map(s => `<div>${s[0]}<b>${s[1]}</b></div>`).join('');
   showOv('end');
 }
 const fade = { mode: 'none', t: 0, op: 0, cb: null };
@@ -2672,7 +2687,7 @@ function resetRun(mode = 'demo', diff = 'normal') {
   layoutIdx = (layoutIdx + 1) % 4;
   buildWorld(LAYOUTS[layoutIdx >> 1], (layoutIdx & 1) === 1);
   game = {
-    mode, diff, state: 'play', wave: 0, gold: mode === 'play' ? DIFF[diff].gold : 140, kills: 0, castleHP: 100, time: 0, playT: 0, stage: '1-1', spawnQ: [], spawnT: 0, sinceEnd: 0,
+    mode, diff, state: 'play', wave: 0, gold: mode === 'play' ? DIFF[diff].gold : 140, kills: 0, castleHP: 100, time: 0, playT: 0, stage: '1-1', castleHits: 0, lordLeaks: 0, spawnQ: [], spawnT: 0, sinceEnd: 0,
     plan: rand() < 0.5 ? 'win' : 'lose', mult: rnd(1.4, 1.6), depth: 0.4, p0: 1, endT: 0, booms: 0, fwT: 0, countdown: 30, wt: 0, lastCall: -9, speed: 1, paused: false,
     storm: null, spellCD: { meteor: 0, frost: 0, storm: 0, repair: 0 }, endShown: false, autoAI: false, pend: {}, breakOn: true, cleared: {},
   };
@@ -2712,6 +2727,40 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 
 // ================= LANGUAGE SWITCH & CODEX =================
 function setLang(l) { if (l !== 'en' && l !== 'zh') return; LANG = l; try { localStorage.setItem('voxelSiegeLang', l); } catch (err) { } applyLang(); }
+// Pixel logo: draw the title small, keep only the solid pixels, then show each pixel as a big block
+// (outline + drop shadow + colour bands), scaled up without smoothing.
+function drawLogo() {
+  const host = document.getElementById('logo'), cv = document.getElementById('logoC'); if (!host || !cv) return;
+  const A = T('logoA'), B = T('logoB');
+  try {
+    const sc = document.createElement('canvas'), sg = sc.getContext('2d'), g = cv.getContext('2d'); if (!sg || !g || !sg.measureText) throw 0;
+    const PX = LANG === "zh" ? 20 : 10, FONT = `900 ${PX}px "PingFang TC","Microsoft JhengHei","Noto Sans CJK TC","Noto Sans TC","Heiti TC",system-ui,sans-serif`, gap = LANG === 'zh' ? 5 : 5;
+    sg.font = FONT; const wA = Math.ceil(sg.measureText(A).width), wB = Math.ceil(sg.measureText(B).width);
+    const W = wA + gap + wB + 4, H = Math.ceil(PX * 1.25) + 4; sc.width = W; sc.height = H;
+    sg.font = FONT; sg.textBaseline = 'top'; sg.fillStyle = '#fff'; sg.fillText(A, 2, 2); sg.fillText(B, 2 + wA + gap, 2);
+    const src = sg.getImageData(0, 0, W, H).data, OW = W + 3, OH = H + 4, code = new Uint8Array(OW * OH), split = 2 + wA + gap / 2;
+    let top = H, bot = 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (src[(y * W + x) * 4 + 3] > 115) { code[(y + 1) * OW + x + 1] = x < split ? 1 : 2; top = Math.min(top, y); bot = Math.max(bot, y); }
+    const at = (x, y) => x < 0 || y < 0 || x >= OW || y >= OH ? 0 : code[y * OW + x];
+    for (let y = 0; y < OH; y++) for (let x = 0; x < OW; x++) if (!code[y * OW + x]) { let n = false; for (let dy = -1; dy <= 1 && !n; dy++) for (let dx = -1; dx <= 1; dx++) { const c = at(x + dx, y + dy); if (c === 1 || c === 2) { n = true; break; } } if (n) code[y * OW + x] = 3; }
+    for (let y = OH - 1; y >= 0; y--) for (let x = OW - 1; x >= 0; x--) if (!code[y * OW + x] && (at(x, y - 1) === 3 || at(x - 1, y - 1) === 3 || at(x, y - 2) === 3)) code[y * OW + x] = 4;
+    cv.width = OW; cv.height = OH; const img = g.createImageData(OW, OH), o = img.data;
+    const bandA = [[255, 247, 196], [255, 226, 110], [255, 196, 58], [255, 150, 30]], bandB = [[255, 255, 255], [214, 236, 255], [150, 200, 255], [96, 150, 255]];
+    for (let y = 0; y < OH; y++) for (let x = 0; x < OW; x++) {
+      const c = code[y * OW + x]; if (!c) continue; let col;
+      if (c === 3) col = [42, 18, 4]; else if (c === 4) col = [110, 48, 12];
+      else { const k = clamp(Math.floor((y - 1 - top) / Math.max(1, bot - top + 1) * 4), 0, 3); col = (c === 1 ? bandA : bandB)[k]; }
+      const i = (y * OW + x) * 4; o[i] = col[0]; o[i + 1] = col[1]; o[i + 2] = col[2]; o[i + 3] = c === 4 ? 200 : 255;
+    }
+    g.putImageData(img, 0, 0);
+    const s = Math.max(2, Math.min(6, Math.floor(Math.min(300, innerWidth * 0.78) / OW)));
+    cv.style.width = OW * s + 'px'; cv.style.height = OH * s + 'px'; cv.style.display = ''; host.setAttribute('aria-label', A + B);
+    const old = host.querySelector('.txt'); if (old) old.remove();
+  } catch (err) {
+    // no canvas (very old browser): plain text title
+    cv.style.display = 'none'; let t = host.querySelector('.txt'); if (!t) { t = document.createElement('span'); t.className = 'txt'; host.appendChild(t); } t.innerHTML = `${A}<span>${B}</span>`;
+  }
+}
 function applyLang() {
   const L = I18N[LANG];
   Object.assign(TNAME, L.tname); Object.assign(TSHORT, L.tshort); Object.assign(TDESC, L.tdesc); Object.assign(MODE_LABEL, L.modes);
@@ -2721,6 +2770,7 @@ function applyLang() {
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = T(el.getAttribute('data-i18n'));
   for (const el of document.querySelectorAll('[data-i18n-html]')) el.innerHTML = T(el.getAttribute('data-i18n-html'));
   for (const el of document.querySelectorAll('[data-i18n-title]')) el.title = T(el.getAttribute('data-i18n-title'));
+  drawLogo(); refreshStageStars();
   for (const ty of TYPES) if (tbtn[ty]) { if (tbtn[ty]._nm) tbtn[ty]._nm.textContent = TSHORT[ty]; tbtn[ty].title = TNAME[ty] + ' — ' + TDESC[ty]; }
   for (const k of SPELL_KEYS) if (sbtn[k]) { const S = SPELLS[k]; if (sbtn[k]._nm) sbtn[k]._nm.textContent = S.short || S.name; sbtn[k].title = S.name + ' — ' + S.desc; }
   $('bLang').textContent = LANG === 'zh' ? 'EN' : '中'; soundUI();
