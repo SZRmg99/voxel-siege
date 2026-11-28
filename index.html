@@ -101,7 +101,14 @@ body.playing .ui.hide{display:none!important}
 .lb-list{display:flex;flex-direction:column;gap:.25em;min-height:4em}.lb-msg{opacity:.65;font-size:.9em;padding:.6em 0}
 .lb-row{display:flex;gap:.5em;align-items:center;padding:.4em .55em;border-radius:8px;background:rgba(255,255,255,.05);font-size:.9em}.lb-row.me{background:rgba(255,210,58,.16);outline:1.5px solid var(--gold)}
 .lb-r{width:1.6em;font-weight:900;opacity:.75}.lb-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb-s{color:var(--gold);letter-spacing:.05em}.lb-t{width:4em;text-align:right;font-variant-numeric:tabular-nums;opacity:.85}
+.visits{font-size:.78em;opacity:.65;margin:.1em 0 .25em;text-align:center;min-height:1em}
 .end-acc{font-size:.8em;opacity:.7;margin:-.2em 0 .5em;min-height:1em}
+.stage-btn{width:100%;display:flex;align-items:center;gap:.55em;padding:.6em .8em;border-radius:11px;background:rgba(255,210,58,.12);border:1.5px solid var(--gold);font-weight:800}
+.stage-btn .stl{margin:0;font-size:.8em;opacity:.75}.stage-btn b{font-size:1.15em}.stage-btn .sst{font-size:.9em}.stage-btn .chev{margin-left:auto;font-size:1.4em;line-height:1;opacity:.7}
+#stagesel .card{width:min(30em,100%);text-align:left;padding:1em}.ss-back{margin-left:0!important;font-size:1.3em}.ss-back.hide{display:none}
+.ss-body{display:flex;flex-direction:column;gap:.5em}.ss-item{display:flex;align-items:center;gap:.7em;padding:.75em .9em;border-radius:11px;background:rgba(255,255,255,.07);border:1.5px solid transparent;text-align:left;width:100%}
+.ss-item b{font-size:1.1em;font-weight:900}.ss-item .ss-sub{font-size:.8em;opacity:.7}.ss-item .ss-txt{display:flex;flex-direction:column;gap:.1em;min-width:0}.ss-item .ss-r{margin-left:auto;color:var(--gold);white-space:nowrap;font-size:.9em}
+.ss-item .ss-r .dim{color:rgba(255,255,255,.22)}.ss-item.on{border-color:var(--gold);background:rgba(255,210,58,.14)}.ss-item.lock{opacity:.45}.ss-item.shake{animation:shk .35s}
 .stgs .sst{font-size:.82em;letter-spacing:.08em;color:var(--gold)}.stgs .sst .dim{color:rgba(255,255,255,.22)}
 .stgs button.on{border-color:var(--gold);background:rgba(255,210,58,.16)}.stgs button.lock{opacity:.45}
 .stgs button.shake{animation:shk .35s}@keyframes shk{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
@@ -179,7 +186,7 @@ body.playing .ui.hide{display:none!important}
 <div id="menu" class="ov show"><div class="card panel">
 <div class="lang"><button data-l="en">EN</button><button data-l="zh">中文</button></div>
 <div class="logo" id="logo"><canvas id="logoC" width="1" height="1"></canvas></div>
-<div class="stg"><div class="stl" data-i18n="stage">Stage</div><div class="stgs"><button data-s="1-1" class="on"><b>1-1</b><span class="sst" id="sst11">☆☆☆</span></button><button data-s="1-2"><b>1-2</b><span class="sst" id="sst12">☆☆☆</span></button><button data-s="1-3" class="lock"><b>🔒 1-3</b><i data-i18n="soon">Coming soon...</i></button></div></div>
+<div class="stg"><button id="bStage" class="stage-btn"><span class="stl" data-i18n="stage">Stage</span><b id="stageCur">1-1</b><span class="sst" id="stageStars">☆☆☆</span><span class="chev">›</span></button></div>
 <div class="accRow hide" id="accRow"><button id="bAcc" class="btn sec"><span class="gl">👤</span> <span id="accName">Sign in</span></button><button id="bLb" class="btn sec"><span class="gl">🏆</span> <span data-i18n="lbBtn">Leaderboard</span></button></div>
 <ul class="how">
 <li data-i18n-html="how1"><b>Build</b>Pick a tower at the bottom, then tap a glowing tile beside the road.</li>
@@ -192,12 +199,14 @@ body.playing .ui.hide{display:none!important}
 <div class="snd"><button data-snd="music">🎵</button><button data-snd="sfx">🔊</button></div>
 <button id="bPlay" class="big" data-i18n="play">Play</button>
 <button id="bMenuCodex" class="sec" data-i18n="codexOpen">📖 Codex</button>
+<div class="visits" id="visits"></div>
 <div class="keys" data-i18n="keys">Keys: 1–6 towers · Z X C V spells · Space pause · F speed · N next wave · Q/E spin · WASD move</div>
 </div></div>
 <div id="pausem" class="ov"><div class="card panel"><div class="logo2" data-i18n="paused">Paused</div><div class="snd"><button data-snd="music">🎵</button><button data-snd="sfx">🔊</button></div><div class="row2"><button id="bResume" class="big" data-i18n="resume">Resume</button><button id="bRestart" class="sec" data-i18n="restart">Restart</button><button id="bQuit" class="sec" data-i18n="quit">Quit to menu</button></div></div></div>
 <div id="end" class="ov"><div class="card panel"><div id="endT" class="logo2">Victory!</div><div id="stars"></div><div id="starL" class="starl"></div><div id="endS" class="stats"></div><div id="endAcc" class="end-acc"></div><div class="row2"><button id="bAgain" class="big" data-i18n="again">Play again</button><button id="bMenu" class="sec" data-i18n="menu">Menu</button></div></div></div>
 <div id="codex" class="ov"><div class="card panel"><div class="cx-hd"><div class="logo2" data-i18n="codexT">Codex</div><button id="cxClose" class="cx-x">✕</button></div><div class="tabs"><button data-t="enemies" data-i18n="tabEnemies">Enemies</button><button data-t="towers" data-i18n="tabTowers">Towers</button><button data-t="spells" data-i18n="tabSpells">Spells</button></div><div id="cxList" class="cx-list"></div><div id="cxNote" class="cx-note"></div></div></div>
 <div id="acct" class="ov"><div class="card panel"><div class="cx-hd"><div class="logo2" data-i18n="accT">Account</div><button id="acctClose" class="cx-x">✕</button></div><div id="accBox" class="acc-box"></div><div class="lb-hd" data-i18n="lbT">Leaderboard</div><div class="tabs lb-tabs"><button data-lbs="1-1">1-1</button><button data-lbs="1-2">1-2</button></div><div class="tabs lb-tabs"><button data-lbd="easy" data-i18n="easy">Easy</button><button data-lbd="normal" data-i18n="normal">Normal</button><button data-lbd="hard" data-i18n="hard">Hard</button></div><div id="lbList" class="lb-list"></div><div class="cx-note" data-i18n="lbNote"></div></div></div>
+<div id="stagesel" class="ov"><div class="card panel"><div class="cx-hd"><button id="ssBack" class="cx-x ss-back hide">‹</button><div class="logo2" id="ssTitle">Stage</div><button id="ssClose" class="cx-x">✕</button></div><div id="ssBody" class="ss-body"></div><div class="cx-note" id="ssNote"></div></div></div>
 <div id="fade"></div>
 <script type="module">
 import * as THREE from 'three';
@@ -459,6 +468,22 @@ const PAL = {
   sand: [0xe2cf8e, 0xd9c482, 0xead79a], sandDirt: [0xc9b070, 0xbca468], bed: [0x8f8466, 0x857a5e, 0x7d7458],
   rock: [0x8d8f96, 0x9a9ca3, 0x7f8189], snow: [0xf4f7fa, 0xe8eef4, 0xffffff], soil: [0x7a5230, 0x6b4626],
 };
+// stage 1-2 "scorched land" colours (a taste of the lava chapter to come)
+const PAL_BURN = {
+  grassA: [0x6e6436, 0x76693a, 0x675d32], grassB: [0x7d653a, 0x866c3e, 0x745d35], grassC: [0x4a403a, 0x433a35, 0x52463e],
+  path: [0x8f6a4a, 0x856042, 0x9a7352, 0x7d5a3e], pathEdge: [0x6e5038, 0x664a33], pebble: [0x4a4340, 0x3e3836],
+  sand: [0x8a7458, 0x806a50, 0x947d60], sandDirt: [0x6e5a44, 0x64523e], rock: [0x5d5552, 0x67605c, 0x544c49], soil: [0x4a3424, 0x3e2b1e],
+};
+const PAL_BASE = {}; for (const k in PAL_BURN) PAL_BASE[k] = PAL[k].slice();
+const SCORCH_LEAF = [0x6b5a2a, 0x7a5a24, 0x5d4c26, 0x84622a], FLAME_LEAF = [0xd04a1a, 0xe8721f, 0xb8341a, 0xf0a030];
+// a burnt, leafless tree: charcoal trunk and a few broken branches
+function makeDeadTree() {
+  const v = new Vox(), th = rndi(4, 6), c = (x, y, z) => hpick([0x2a2420, 0x332b26, 0x221d1a], x, y, z);
+  v.box(0, 0, 0, 0, th, 0, c);
+  for (let b = 0; b < rndi(2, 3); b++) { const y = rndi(2, th), dx = pick([-1, 1, 0]), dz = dx ? 0 : pick([-1, 1]); for (let k = 1; k <= rndi(1, 2); k++) v.set(dx * k, y + k - 1, dz * k, c(dx, y, dz)); }
+  if (rand() < 0.5) v.set(0, th + 1, 0, 0xff7a2a);
+  return v;
+}
 const LEAF = [0x4f9a3a, 0x5ca843, 0x468c33, 0x63b24a], AUTUMN = [0xd9822b, 0xe3a23b, 0xc0582a, 0xe8b84a], BIRCH = [0x8dc24a, 0x9fd35a, 0x7ab03e], PINE = [0x2f6b3a, 0x3a7d44, 0x2a5f36, 0x357540];
 const stoneF = (x, y, z) => hpick([0x8f8f96, 0x9c9ca3, 0x85858d, 0x96969d], x, y, z);
 
@@ -612,8 +637,8 @@ function makeFlagGeo(col) {
 const LAYOUTS = [
   { pts: [[0, 8], [12, 8], [12, 32], [24, 32], [24, 10], [38, 10], [38, 34], [47, 34], [47, 22], [53, 22]], river: { x: 31, amp: 2.0, f: 0.23, ph: 0.0, pond: [31, 3] }, village: [51, 8], camp: [5, 19] },
   { pts: [[0, 22], [10, 22], [10, 6], [22, 6], [22, 36], [34, 36], [34, 14], [44, 14], [44, 22], [53, 22]], river: { x: 28, amp: 1.4, f: 0.25, ph: 1.0, pond: [28, 2] }, village: [52, 7], camp: [4, 32] },
-  // stage 1-2: shorter, straighter road
-  { pts: [[0, 30], [14, 30], [14, 10], [30, 10], [30, 34], [44, 34], [44, 22], [53, 22]], river: { x: 37, amp: 1.6, f: 0.24, ph: 2.0, pond: [37, 2] }, village: [51, 8], camp: [5, 14] },
+  // stage 1-2: shorter, straighter road through scorched land
+  { pts: [[0, 30], [14, 30], [14, 10], [30, 10], [30, 34], [44, 34], [44, 22], [53, 22]], river: { x: 37, amp: 1.6, f: 0.24, ph: 2.0, pond: [37, 2] }, village: [51, 8], camp: [5, 14], theme: 'burn' },
 ];
 const TYPE = { GRASS: 0, PATH: 1, WATER: 2, SAND: 3, BRIDGE: 4, ROCK: 5, SNOW: 6 };
 let world = null;
@@ -622,6 +647,8 @@ const sheepGeo = makeSheepGeo();
 
 function buildWorld(L, mirror) {
   SEED = (rand() * 1e6) | 0;
+  const burn = L.theme === 'burn';
+  Object.assign(PAL, burn ? PAL_BURN : PAL_BASE);
   for (const o of [...worldGroup.children]) { worldGroup.remove(o); o.traverse(c => { if (c.geometry && !c.userData.keep) c.geometry.dispose(); }); }
   const wpt = p => [(p[0] + 0.5) - HW, mirror ? HD - (p[1] + 0.5) : (p[1] + 0.5) - HD];
   const wp = L.pts.map(wpt);
@@ -645,7 +672,7 @@ function buildWorld(L, mirror) {
   for (let k = 0; k < NP; k++) { const a = Math.max(0, k - 2), b = Math.min(NP - 1, k + 2), dx = PX[b] - PX[a], dz = PZ[b] - PZ[a], l = Math.hypot(dx, dz) || 1; TX[k] = dx / l; TZ[k] = dz / l; }
   const len = (NP - 1) * STEP;
   const N = W * D, H = new Int16Array(N), T = new Uint8Array(N), dist = new Float32Array(N), near = new Int32Array(N), wdist = new Float32Array(N), occ = new Uint8Array(N);
-  const w = { PX, PZ, TX, TZ, NP, len, endS: len - 0.6, wp, mirror, H, T, dist, wdist, occ, chimneys: [], torches: [], waterfall: [], sails: [], sheep: [], spots: [] };
+  const w = { PX, PZ, TX, TZ, NP, len, endS: len - 0.6, wp, mirror, H, T, dist, wdist, occ, chimneys: [], torches: [], waterfall: [], sails: [], sheep: [], spots: [], theme: burn ? 'burn' : '', fires: [], lava: [] };
   for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
     const x = i + 0.5 - HW, z = j + 0.5 - HD; let best = 1e9, bi = 0;
     for (let k = 0; k < NP; k++) { const dx = PX[k] - x, dz = PZ[k] - z, d2 = dx * dx + dz * dz; if (d2 < best) { best = d2; bi = k; } }
@@ -798,9 +825,9 @@ function buildWorld(L, mirror) {
     for (const sp of w.spots) if (Math.hypot(sp.x - x, sp.z - z) < 1.5) { sp.blocked = true; sp.torch = true; }
   }
   // --- trees, rocks, flowers ---
-  const variants = { pine: [], snow: [], oak: [], birch: [], autumn: [] };
-  for (let k = 0; k < 6; k++) { variants.pine.push(makePine(false)); variants.oak.push(makeOak(LEAF, 0x6b4423)); }
-  for (let k = 0; k < 3; k++) { variants.snow.push(makePine(true)); variants.birch.push(makeOak(BIRCH, (x, y, z) => 0)); variants.autumn.push(makeOak(AUTUMN, 0x5a3a22)); }
+  const variants = { pine: [], snow: [], oak: [], birch: [], autumn: [], dead: [] };
+  for (let k = 0; k < 6; k++) { variants.pine.push(makePine(false)); variants.oak.push(burn ? makeOak(SCORCH_LEAF, 0x3a2a1c) : makeOak(LEAF, 0x6b4423)); if (burn) variants.dead.push(makeDeadTree()); }
+  for (let k = 0; k < 3; k++) { variants.snow.push(makePine(true)); variants.birch.push(makeOak(BIRCH, (x, y, z) => 0)); variants.autumn.push(burn ? makeOak(FLAME_LEAF, 0x2a1a10) : makeOak(AUTUMN, 0x5a3a22)); }
   variants.birch = variants.birch.map(v => { const o = new Vox(); v.each((x, y, z, c) => o.set(x, y, z, c === 0 ? (hash3(x, y, z) < 0.25 ? 0x333333 : 0xe8e4da) : c)); return o; });
   const order = []; for (let k = 0; k < N; k++) order.push(k); shuffle(order);
   let trees = 0;
@@ -811,6 +838,11 @@ function buildWorld(L, mirror) {
     if (rand() > p) continue;
     let v;
     if (t === TYPE.SNOW) v = pick(variants.snow); else if (t === TYPE.ROCK || H[k] >= 7) v = pick(variants.pine);
+    else if (burn) {
+      // scorched land: dead trees, dried-out trees, and some that are still on fire
+      const r = rand(); v = pick(r < 0.4 ? variants.dead : r < 0.72 ? variants.oak : r < 0.84 ? variants.pine : variants.autumn);
+      if (v && variants.autumn.includes(v) && w.fires.length < 14) w.fires.push([i - HW + 0.5, H[k] + 3.2, j - HD + 0.5]);
+    }
     else { const r = rand(); v = pick(r < 0.33 ? variants.pine : r < 0.78 ? variants.oak : r < 0.89 ? variants.birch : variants.autumn); }
     main.add(v, 0.5, i - HW + 0.25, H[k], j - HD + 0.25); occ[k] = 1; trees++;
   }
@@ -818,7 +850,25 @@ function buildWorld(L, mirror) {
     const i = rndi(1, W - 2), j = rndi(1, D - 2), k = i + j * W; if (occ[k] || dist[k] < 2.2 || T[k] === TYPE.WATER || T[k] === TYPE.BRIDGE || T[k] === TYPE.PATH) continue;
     main.add(makeRock(rnd(0.8, 2.0)), 0.5, i - HW + 0.25, H[k] - 0.25, j - HD + 0.25); occ[k] = 1; n++;
   }
-  for (let n = 0, tries = 0; n < 380 && tries < 3000; tries++) {
+  // scorched land: glowing lava cracks in the ground, away from the road
+  if (burn) {
+    const lv = new Vox(), LC = [0xff5a14, 0xff8a24, 0xffb83a, 0xff6a1a];
+    for (let c = 0, tries = 0; c < 9 && tries < 400; tries++) {
+      let i = rndi(2, W - 3), j = rndi(2, D - 3), k = i + j * W; if (occ[k] || T[k] !== TYPE.GRASS || dist[k] < 4.5 || H[k] !== GROUND) continue;
+      let dx = pick([-1, 1]), dz = pick([-1, 0, 1]); const len = rndi(5, 10); c++;
+      for (let s = 0; s < len; s++) {
+        k = i + j * W; if (i < 1 || j < 1 || i >= W - 1 || j >= D - 1 || T[k] !== TYPE.GRASS || dist[k] < 3.6 || H[k] !== GROUND) break;
+        occ[k] = 1; w.lava.push([i - HW + 0.5, j - HD + 0.5]);
+        // a thin zig-zag seam across this cell, made of quarter-size glowing voxels
+        const bx = (i - HW) * 4, bz = (j - HD) * 4;
+        for (let q = 0; q < 4; q++) { const ox = dx ? q : 1 + ((q + s) & 1), oz = dx ? 1 + ((q + s) & 1) : q; lv.set(bx + ox, GROUND * 4 - 1, bz + oz, hpick(LC, bx + ox, s, bz + oz)); if (hash3(bx + q, s, bz) < 0.3) lv.set(bx + ox + (dx ? 0 : 1), GROUND * 4 - 1, bz + oz + (dx ? 1 : 0), 0xffd060); }
+        if (rand() < 0.35) dz = pick([-1, 0, 1]); if (rand() < 0.2) dx = dx ? 0 : pick([-1, 1]); if (!dx && !dz) dx = 1;
+        i += dx; j += dz;
+      }
+    }
+    if (lv.m.size) worldGroup.add(new THREE.Mesh(geoOf(lv, 0.25, { ao: false }, 0, 0.03, 0), matGlow));
+  }
+  for (let n = 0, tries = 0; n < (burn ? 0 : 380) && tries < 3000; tries++) {
     const i = rndi(1, W - 2), j = rndi(1, D - 2), k = i + j * W; if (occ[k] || T[k] !== TYPE.GRASS || dist[k] < 1.7) continue;
     main.add(makeFlower(), 0.2, i - HW + rnd(0.1, 0.7), H[k], j - HD + rnd(0.1, 0.7), { ao: false }); n++;
   }
@@ -882,9 +932,9 @@ const DEF = {
   lightning: { cost: [120, 155, 230], range: [5.6, 6.2, 6.9], rate: [1.7, 1.4, 1.1], dmg: [30, 45, 68], chain: [2, 3, 5], air: true },
   flame: { cost: [100, 130, 205], range: [3.7, 4.1, 4.6], dps: [36, 58, 92], burn: [6, 9, 14], burnT: 5, air: false },
   // sniper: very slow, very hard-hitting, long range, and it only shoots bosses (big enemies)
-  sniper: { cost: [150, 180, 260], range: [9, 10, 11.5], rate: [4.0, 3.5, 3.0], dmg: [300, 480, 750], air: true, bossOnly: true },
+  sniper: { cost: [150, 180, 260], range: [9, 10, 11.5], rate: [4.0, 3.5, 3.0], dmg: [100, 160, 250], air: true, bossOnly: true },
 };
-const VALUE = { arrow: [19, 42, 55], cannon: [30, 56, 106], frost: [24, 40, 64], lightning: [35, 64, 124], flame: [40, 66, 106], sniper: [14, 26, 46] };
+const VALUE = { arrow: [19, 42, 55], cannon: [30, 56, 106], frost: [24, 40, 64], lightning: [35, 64, 124], flame: [40, 66, 106], sniper: [6, 11, 18] };
 const EDEF = {
   runner: { hp: 42, speed: 3.0, reward: 8, dmg: 2, fly: false, barW: 0.55, bits: 14 },
   grunt: { hp: 115, speed: 1.9, reward: 14, dmg: 3, fly: false, barW: 0.7, bits: 20 },
@@ -1740,6 +1790,15 @@ function worldAnim(dt) {
   for (const s of w.sails) s.rotation.z += dt * 0.9;
   for (const f of w.castle.flags) f.rotation.y = 0.4 + Math.sin(t * 3.2 + f.userData.ph) * 0.35;
   for (const c of w.chimneys) if (rand() < dt * 3) smoke.spawn(c[0], c[1], c[2], rnd(-.1, .1) + 0.25, rnd(0.6, 0.9), rnd(-.1, .1), rnd(3, 4.5), 0.25, 1.0, LSMOKE, LSMOKE2, -0.05, 0.3, 0, 0.5);
+  if (w.theme === 'burn') {
+    // trees still on fire, dark smoke, embers drifting over the whole map, sparks popping out of the lava cracks
+    for (const f of w.fires) {
+      if (rand() < dt * 9) spawnFire(f[0] + rnd(-.5, .5), f[1] + rnd(-.4, .3), f[2] + rnd(-.5, .5), rnd(-.2, .2), rnd(0.8, 1.6), rnd(-.2, .2), rnd(0.14, 0.26), rnd(0.4, 0.7));
+      if (rand() < dt * 1.2) smoke.spawn(f[0], f[1] + 0.8, f[2], rnd(-.1, .1) + 0.2, rnd(0.6, 1), rnd(-.1, .1), rnd(3, 5), 0.3, 1.3, DSMOKE, DSMOKE2, -0.05, 0.3, 0, 0.5);
+    }
+    if (rand() < dt * 22) glow.spawn(rnd(-HW, HW), GROUND + rnd(0.2, 2.5), rnd(-HD, HD), rnd(-.4, .4) + 0.2, rnd(0.4, 1.1), rnd(-.4, .4), rnd(2.5, 4.5), rnd(0.04, 0.07), 0.01, [1, 0.75, 0.3], [1, 0.25, 0.02]);
+    if (w.lava.length && rand() < dt * 6) { const p = pick(w.lava); glow.spawn(p[0] + rnd(-.4, .4), GROUND + 0.1, p[1] + rnd(-.4, .4), rnd(-.3, .3), rnd(0.8, 1.8), rnd(-.3, .3), rnd(0.5, 0.9), rnd(0.06, 0.1), 0.02, [1, 0.8, 0.3], [0.9, 0.2, 0]); }
+  }
   const cf = w.campfire;
   if (rand() < dt * 22) spawnFire(cf[0] + rnd(-.25, .25), cf[1], cf[2] + rnd(-.25, .25), rnd(-.2, .2), rnd(0.8, 1.6), rnd(-.2, .2), rnd(0.12, 0.22), rnd(0.4, 0.7));
   if (rand() < dt * 3) smoke.spawn(cf[0], cf[1] + 1, cf[2], 0.1, rnd(0.6, 1), 0, rnd(2, 3), 0.2, 0.8, DSMOKE2, LSMOKE2, -0.1, 0.3, 0, 0.5);
@@ -1887,6 +1946,12 @@ function dayUpdate(dt) {
   _sd.set(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az));
   sun.position.copy(_sd).multiplyScalar(100); sun.target.position.set(0, 0, 0);
   skyU.sunDir.value.copy(_sd); skyU.sunCol.value.copy(sun.color).multiplyScalar(1 - day.night * 0.75);
+  if (world && world.theme === 'burn') {
+    // smoky, reddish sky over the scorched land of stage 1-2
+    skyU.top.value.lerp(lin(0x4a2228), 0.45); skyU.hor.value.lerp(lin(0xd8703a), 0.5); skyU.bot.value.lerp(lin(0x4a3028), 0.5);
+    sun.color.lerp(lin(0xff9a5a), 0.35); hemi.color.lerp(lin(0xffb08a), 0.3); hemi.groundColor.lerp(lin(0x5a2a18), 0.5);
+    skyU.sunCol.value.copy(sun.color).multiplyScalar(1 - day.night * 0.75);
+  }
   scene.fog.color.copy(skyU.hor.value);
   starMat.opacity = clamp(day.night * 1.1 - 0.1, 0, 1);
   matWindow.color.copy(lin(0x2b3a4a)).lerp(lin(0xffcf70), clamp(day.night * 1.4, 0, 1));
@@ -2091,7 +2156,7 @@ function callWave() {
 // ================= LANGUAGES (English / 繁體中文) =================
 const I18N = {
   en: {
-    logoA: 'VOXEL', logoB: 'DEFENSE', stage: 'Stage', soon: 'Coming soon...', sStage: 'Stage', sHits: 'Castle hits', bestStars: 'Best stars on this difficulty', star1: 'Clear the stage', star2: 'Defeat every Iron Warlord (the Bull Demon King doesn’t count)', star3: 'Castle hit no more than 2 times and above 90 HP', star3x: 'hit {n} times · {hp} HP',
+    logoA: 'VOXEL', logoB: 'DEFENSE', stage: 'Stage', chapters: 'Chapters', chapterN: 'Chapter {n}', stagesN: '{n} stages', ssNoteC: 'Pick a chapter. Stars are for the difficulty selected on the main menu.', ssNoteS: 'Pick a stage to play.', 'st_1-1': 'Grassland castle · 20 waves', 'st_1-2': 'Scorched land · Hell Dragon', soon: 'Coming soon...', sStage: 'Stage', sHits: 'Castle hits', bestStars: 'Best stars on this difficulty', star1: 'Clear the stage', star2: 'Defeat every Iron Warlord (the Bull Demon King doesn’t count)', star3: 'Castle hit no more than 2 times and above 90 HP', star3x: 'hit {n} times · {hp} HP',
     how1: '<b>Build</b>Pick a tower at the bottom, then tap a glowing tile beside the road.',
     how2: '<b>Upgrade</b>Tap a tower to upgrade or sell it. Towers always shoot the closest enemy.',
     how3: '<b>Spells</b>Tap a spell, then tap the map. Spells cost gold and need time to recharge.',
@@ -2101,7 +2166,7 @@ const I18N = {
     keys: 'Keys: 1–6 towers · Z X C V spells · Space pause · F speed · N next wave · B codex · Q/E spin · WASD move',
     paused: 'Paused', resume: 'Resume', restart: 'Restart', quit: 'Quit to menu', again: 'Play again', menu: 'Menu',
     hudWave: 'Wave', hudGold: 'Gold', hudCastle: 'Castle', hudDefeated: 'Defeated', hudTime: 'Time',
-    tZoomIn: 'Zoom in', tZoomOut: 'Zoom out', tSpinL: 'Spin left (Q)', tSpinR: 'Spin right (E)', tHome: 'Reset view', tSpeed: 'Game speed (F)', tPause: 'Pause (Space)', tLang: 'Language / 語言', codexTitle: 'Codex (B)', tSound: 'Mute / unmute', sndMusic: 'Music', sndSfx: 'Sound', on: 'On', off: 'Off', sndFmt: '{k}: {v}', smashed: 'The Bull Demon King smashed your {name}!', burned: 'The Hell Dragon burned down your {name}!', accT: 'Account', lbBtn: 'Leaderboard', lbT: 'Leaderboard', accSignInShort: 'Sign in', accGoogle: 'Sign in with Google', accWhy: 'Sign in with your Google account to keep your stars on every device and get on the leaderboard. We only keep a nickname you choose.', accHello: 'Signed in. Your best results are saved to your account. This nickname is shown on the leaderboard:', accNick: 'Nickname (max 16)', accSave: 'Save', accSignOut: 'Sign out', accNickSaved: 'Nickname saved', accLoading: 'Loading…', accNetErr: 'Could not reach the server. Try again later.', accLoadErr: 'Accounts can’t load here. Open the game from its GitHub Pages link to sign in.', accOpenPages: 'Open the game page', lbEmpty: 'No results yet — be the first!', lbNote: 'Ranked by stars, then by fastest time. One line per player: your best result.', accSending: 'Uploading your result…', accSent: 'Result uploaded to the leaderboard ✓', accSendFail: 'Could not upload the result.', accLoginToSend: 'Sign in on the main menu to put results on the leaderboard.', dragonCome: '⚠ The Hell Dragon arrives!\nIt burns down upgraded towers!', bossOnly: 'Only shoots bosses', star2b: 'Defeat every Iron Warlord and the Hell Dragon', slowArea: 'Slow area', max3: 'Slows at most 3 enemies per shot', weakT: 'Weakened by the Warlord: −10% damage', hexT: 'Hexed by a Witch: −10% attack speed',
+    tZoomIn: 'Zoom in', tZoomOut: 'Zoom out', tSpinL: 'Spin left (Q)', tSpinR: 'Spin right (E)', tHome: 'Reset view', tSpeed: 'Game speed (F)', tPause: 'Pause (Space)', tLang: 'Language / 語言', codexTitle: 'Codex (B)', tSound: 'Mute / unmute', sndMusic: 'Music', sndSfx: 'Sound', on: 'On', off: 'Off', sndFmt: '{k}: {v}', smashed: 'The Bull Demon King smashed your {name}!', burned: 'The Hell Dragon burned down your {name}!', accT: 'Account', lbBtn: 'Leaderboard', lbT: 'Leaderboard', accSignInShort: 'Sign in', accGoogle: 'Sign in with Google', accWhy: 'Sign in with your Google account to keep your stars on every device and get on the leaderboard. We only keep a nickname you choose.', accHello: 'Signed in. Your best results are saved to your account. This nickname is shown on the leaderboard:', accNick: 'Nickname (max 16)', accSave: 'Save', accSignOut: 'Sign out', accNickSaved: 'Nickname saved', accLoading: 'Loading…', accNetErr: 'Could not reach the server. Try again later.', accLoadErr: 'Accounts can’t load here. Open the game from its GitHub Pages link to sign in.', accOpenPages: 'Open the game page', visitsAll: '👁 Total game opens: {n}', visitsMine: '👁 Times you have opened the game: {n}', lbEmpty: 'No results yet — be the first!', lbNote: 'Ranked by stars, then by fastest time. One line per player: your best result.', accSending: 'Uploading your result…', accSent: 'Result uploaded to the leaderboard ✓', accSendFail: 'Could not upload the result.', accLoginToSend: 'Sign in on the main menu to put results on the leaderboard.', dragonCome: '⚠ The Hell Dragon arrives!\nIt burns down upgraded towers!', bossOnly: 'Only shoots bosses', star2b: 'Defeat every Iron Warlord and the Hell Dragon', slowArea: 'Slow area', max3: 'Slows at most 3 enemies per shot', weakT: 'Weakened by the Warlord: −10% damage', hexT: 'Hexed by a Witch: −10% attack speed',
     codex: 'Codex', codexT: 'Codex', tabEnemies: 'Enemies', tabTowers: 'Towers', tabSpells: 'Spells',
     victory: 'Victory!', fallen: 'The castle has fallen', victoryT: '🏆 Victory!', fallenT: 'The castle has fallen!',
     sTime: 'Final time', sWaves: 'Waves', sDefeated: 'Defeated', sCastle: 'Castle', sDiff: 'Difficulty',
@@ -2147,7 +2212,7 @@ const I18N = {
     },
   },
   zh: {
-    logoA: '方塊', logoB: '塔防', stage: '關卡', soon: '敬請期待...', sStage: '關卡', sHits: '城堡被打到', bestStars: '這個難度的最佳星數', star1: '通關', star2: '打倒所有鋼鐵督軍（牛魔王不算）', star3: '城堡被打到不超過 2 次，而且血量高於 90', star3x: '被打到 {n} 次 · 剩 {hp} 血',
+    logoA: '方塊', logoB: '塔防', stage: '關卡', chapters: '選擇章節', chapterN: '第{n}章', stagesN: '{n} 個關卡', ssNoteC: '先選章節。星數是主選單目前所選難度的成績。', ssNoteS: '選一個關卡開始。', 'st_1-1': '草原城堡 · 20 波', 'st_1-2': '焦土 · 地獄龍', soon: '敬請期待...', sStage: '關卡', sHits: '城堡被打到', bestStars: '這個難度的最佳星數', star1: '通關', star2: '打倒所有鋼鐵督軍（牛魔王不算）', star3: '城堡被打到不超過 2 次，而且血量高於 90', star3x: '被打到 {n} 次 · 剩 {hp} 血',
     how1: '<b>建造</b>先點下方的防禦塔，再點道路旁邊發光的格子。',
     how2: '<b>升級</b>點一下防禦塔，可以升級或賣掉。防禦塔一律攻擊離自己最近的敵人。',
     how3: '<b>法術</b>點法術，再點地圖施放。法術要花金幣，用完需要時間冷卻。',
@@ -2157,7 +2222,7 @@ const I18N = {
     keys: '按鍵：1–6 防禦塔 · Z X C V 法術 · 空白鍵 暫停 · F 速度 · N 下一波 · B 圖鑑 · Q/E 旋轉 · WASD 移動',
     paused: '已暫停', resume: '繼續', restart: '重新開始', quit: '回到主選單', again: '再玩一次', menu: '主選單',
     hudWave: '波次', hudGold: '金幣', hudCastle: '城堡', hudDefeated: '擊敗', hudTime: '時間',
-    tZoomIn: '放大', tZoomOut: '縮小', tSpinL: '向左轉 (Q)', tSpinR: '向右轉 (E)', tHome: '重設視角', tSpeed: '遊戲速度 (F)', tPause: '暫停（空白鍵）', tLang: 'Language / 語言', codexTitle: '圖鑑 (B)', tSound: '靜音／開聲音', sndMusic: '音樂', sndSfx: '音效', on: '開', off: '關', sndFmt: '{k}：{v}', smashed: '牛魔王槌壞了你的{name}！', burned: '地獄龍燒毀了你的{name}！', accT: '帳號', lbBtn: '排行榜', lbT: '排行榜', accSignInShort: '登入', accGoogle: '用 Google 帳號登入', accWhy: '用 Google 帳號登入後，星數會存在帳號裡，換裝置也不會不見，還能登上排行榜。我們只保存你自己取的暱稱。', accHello: '已登入，最佳成績會存在你的帳號裡。排行榜上顯示的暱稱：', accNick: '暱稱（最多 16 字）', accSave: '儲存', accSignOut: '登出', accNickSaved: '暱稱已儲存', accLoading: '載入中…', accNetErr: '連不上伺服器，請稍後再試。', accLoadErr: '這裡無法使用帳號功能，請從 GitHub Pages 的遊戲連結開啟再登入。', accOpenPages: '開啟遊戲網頁', lbEmpty: '還沒有人上榜，搶第一吧！', lbNote: '先比星數，再比最快時間。每位玩家只列出自己的最佳成績。', accSending: '正在上傳成績…', accSent: '成績已上傳到排行榜 ✓', accSendFail: '成績上傳失敗。', accLoginToSend: '在主選單登入後，成績就會上傳到排行榜。', dragonCome: '⚠ 地獄龍降臨！\n牠會燒毀升級過的防禦塔！', bossOnly: '只打首領', star2b: '打倒所有鋼鐵督軍和地獄龍', slowArea: '減速範圍', max3: '每發最多減速 3 隻', weakT: '被督軍光環削弱：傷害 −10%', hexT: '被女巫減緩：攻速 −10%',
+    tZoomIn: '放大', tZoomOut: '縮小', tSpinL: '向左轉 (Q)', tSpinR: '向右轉 (E)', tHome: '重設視角', tSpeed: '遊戲速度 (F)', tPause: '暫停（空白鍵）', tLang: 'Language / 語言', codexTitle: '圖鑑 (B)', tSound: '靜音／開聲音', sndMusic: '音樂', sndSfx: '音效', on: '開', off: '關', sndFmt: '{k}：{v}', smashed: '牛魔王槌壞了你的{name}！', burned: '地獄龍燒毀了你的{name}！', accT: '帳號', lbBtn: '排行榜', lbT: '排行榜', accSignInShort: '登入', accGoogle: '用 Google 帳號登入', accWhy: '用 Google 帳號登入後，星數會存在帳號裡，換裝置也不會不見，還能登上排行榜。我們只保存你自己取的暱稱。', accHello: '已登入，最佳成績會存在你的帳號裡。排行榜上顯示的暱稱：', accNick: '暱稱（最多 16 字）', accSave: '儲存', accSignOut: '登出', accNickSaved: '暱稱已儲存', accLoading: '載入中…', accNetErr: '連不上伺服器，請稍後再試。', accLoadErr: '這裡無法使用帳號功能，請從 GitHub Pages 的遊戲連結開啟再登入。', accOpenPages: '開啟遊戲網頁', visitsAll: '👁 遊戲已經被開啟 {n} 次', visitsMine: '👁 你已經開啟這個遊戲 {n} 次', lbEmpty: '還沒有人上榜，搶第一吧！', lbNote: '先比星數，再比最快時間。每位玩家只列出自己的最佳成績。', accSending: '正在上傳成績…', accSent: '成績已上傳到排行榜 ✓', accSendFail: '成績上傳失敗。', accLoginToSend: '在主選單登入後，成績就會上傳到排行榜。', dragonCome: '⚠ 地獄龍降臨！\n牠會燒毀升級過的防禦塔！', bossOnly: '只打首領', star2b: '打倒所有鋼鐵督軍和地獄龍', slowArea: '減速範圍', max3: '每發最多減速 3 隻', weakT: '被督軍光環削弱：傷害 −10%', hexT: '被女巫減緩：攻速 −10%',
     codex: '圖鑑', codexT: '圖鑑', tabEnemies: '怪物', tabTowers: '防禦塔', tabSpells: '法術',
     victory: '勝利！', fallen: '城堡淪陷了', victoryT: '🏆 勝利！', fallenT: '城堡淪陷了！',
     sTime: '最終時間', sWaves: '波次', sDefeated: '擊敗', sCastle: '城堡', sDiff: '難度',
@@ -2609,12 +2674,10 @@ function buildUI() {
     const c = b.getAttribute('data-c'), g = camC.g;
     if (c === 'zin') zoomBy(0.75); else if (c === 'zout') zoomBy(1.33); else if (c === 'rl') g.yaw += 0.6; else if (c === 'rr') g.yaw -= 0.6; else homeView();
   });
-  // stage select: only 1-1 exists for now, the rest just wiggle ("coming soon")
-  for (const b of document.querySelectorAll('.stgs button')) b.addEventListener('click', () => {
-    if (b.classList.contains('lock')) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); sfx('error'); return; }
-    for (const o of document.querySelectorAll('.stgs button')) o.classList.toggle('on', o === b);
-    curStage = b.getAttribute('data-s');
-  });
+  // stage select: Stage button → chapters → stages
+  $('bStage').addEventListener('click', openStageSel);
+  $('ssClose').addEventListener('click', closeStageSel);
+  $('ssBack').addEventListener('click', () => { ss.chapter = 0; renderStageSel(); });
   for (const b of document.querySelectorAll('.diff button')) b.addEventListener('click', () => { curDiff = b.getAttribute('data-d'); refreshStageStars(); for (const o of document.querySelectorAll('.diff button')) o.classList.toggle('on', o === b); });
   $('bPlay').addEventListener('click', () => startGame(curDiff));
   $('bResume').addEventListener('click', togglePause);
@@ -2712,7 +2775,7 @@ function hudUpdate(dt) {
 
 // ================= GAME FLOW =================
 let curDiff = 'normal', curStage = '1-1';
-const OVS = ['menu', 'pausem', 'end', 'codex', 'acct'];
+const OVS = ['menu', 'pausem', 'end', 'codex', 'acct', 'stagesel'];
 function showOv(id) { for (const o of OVS) $(o).className = 'ov' + (o === id ? ' show' : ''); ui.modal = !!id; if (id) { pts.clear(); gest = null; } }
 function startGame(diff) { showOv(null); ui.modal = true; startFade(() => { resetRun('play', diff); ui.modal = false; }); }
 function goMenu() { showOv(null); ui.modal = true; startFade(() => { resetRun('demo'); refreshStageStars(); showOv('menu'); }); }
@@ -2735,7 +2798,47 @@ const STAR_KEY = 'voxelDefenseStars';
 function loadStars() { try { return JSON.parse(localStorage.getItem(STAR_KEY) || '{}') || {}; } catch (err) { return {}; } }
 function saveBest(stage, diff, n) { const S = loadStars(); S[stage] = S[stage] || {}; if (n > (S[stage][diff] || 0)) { S[stage][diff] = n; try { localStorage.setItem(STAR_KEY, JSON.stringify(S)); } catch (err) { } } }
 const starStr = n => '★'.repeat(n) + `<span class="dim">${'★'.repeat(3 - n)}</span>`;
-function refreshStageStars() { const S = loadStars(); for (const [id, st] of [['sst11', '1-1'], ['sst12', '1-2']]) { const el = $(id); if (!el) continue; const n = ((S[st] || {})[curDiff]) || 0; el.innerHTML = starStr(n); el.title = T('bestStars'); } }
+// ---- chapters and stages (only what is released is playable; the rest says "coming soon") ----
+const CHAPTERS = [
+  { n: 1, stages: [{ id: '1-1', open: true }, { id: '1-2', open: true }, { id: '1-3', open: false }] },
+  { n: 2, stages: [] },
+  { n: 3, stages: [] },
+];
+const ss = { chapter: 0 };
+const chapterOpen = ch => ch.stages.some(s => s.open);
+const chapterName = n => T('chapterN', { n: LANG === 'zh' ? '一二三四五六七八九十'[n - 1] || n : n });
+const bestStarsOf = (S, id) => ((S[id] || {})[curDiff]) || 0;
+function openStageSel() { ss.chapter = 0; renderStageSel(); showOv('stagesel'); }
+function closeStageSel() { showOv('menu'); }
+function wiggle(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); sfx('error'); }
+function pickChapter(n) { const ch = CHAPTERS.find(c => c.n === n); if (!ch || !chapterOpen(ch)) return false; ss.chapter = n; renderStageSel(); return true; }
+function pickStage(id) {
+  const st = CHAPTERS.flatMap(c => c.stages).find(s => s.id === id); if (!st || !st.open || !STAGES[id]) return false;
+  curStage = id; refreshStageStars(); closeStageSel(); return true;
+}
+function renderStageSel() {
+  const body = $('ssBody'); if (!body) return; body.textContent = '';
+  const S = loadStars(), back = $('ssBack');
+  const item = (title, sub, right, cls, onClick) => {
+    const b = document.createElement('button'); b.className = 'ss-item ' + (cls || '');
+    const t = document.createElement('span'); t.className = 'ss-txt'; const bb = document.createElement('b'); bb.textContent = title; t.appendChild(bb);
+    if (sub) { const s2 = document.createElement('span'); s2.className = 'ss-sub'; s2.textContent = sub; t.appendChild(s2); }
+    b.appendChild(t); if (right) { const r = document.createElement('span'); r.className = 'ss-r'; r.innerHTML = right; b.appendChild(r); }
+    b.addEventListener('click', () => onClick(b)); body.appendChild(b); return b;
+  };
+  if (!ss.chapter) {
+    $('ssTitle').textContent = T('chapters'); if (back) back.classList.add('hide'); $('ssNote').textContent = T('ssNoteC');
+    for (const ch of CHAPTERS) {
+      const open = chapterOpen(ch), got = ch.stages.filter(s => s.open).reduce((a, s) => a + bestStarsOf(S, s.id), 0), max = ch.stages.filter(s => s.open).length * 3;
+      item(chapterName(ch.n), open ? T('stagesN', { n: ch.stages.filter(s => s.open).length }) : T('soon'), open ? `★ ${got} / ${max}` : '🔒', open ? (curStage.startsWith(ch.n + '-') ? 'on' : '') : 'lock', el => { if (!pickChapter(ch.n)) wiggle(el); });
+    }
+  } else {
+    const ch = CHAPTERS.find(c => c.n === ss.chapter);
+    $('ssTitle').textContent = chapterName(ch.n); if (back) back.classList.remove('hide'); $('ssNote').textContent = T('ssNoteS');
+    for (const st of ch.stages) item(st.id, st.open ? T('st_' + st.id) : T('soon'), st.open ? starStr(bestStarsOf(S, st.id)) : '🔒', st.open ? (st.id === curStage ? 'on' : '') : 'lock', el => { if (!pickStage(st.id)) wiggle(el); });
+  }
+}
+function refreshStageStars() { const S = loadStars(); const c = $('stageCur'), el = $('stageStars'); if (c) c.textContent = curStage; if (el) { el.innerHTML = starStr(bestStarsOf(S, curStage)); el.title = T('bestStars'); } if ($('stagesel').className.indexOf('show') >= 0) renderStageSel(); }
 function showEnd() {
   const S = starChecks(), win = S.win, stars = S.n;
   if (win) { saveBest(game.stage, game.diff, stars); saveBestT(game.stage, game.diff, game.playT); }
@@ -2862,7 +2965,7 @@ function applyLang() {
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = T(el.getAttribute('data-i18n'));
   for (const el of document.querySelectorAll('[data-i18n-html]')) el.innerHTML = T(el.getAttribute('data-i18n-html'));
   for (const el of document.querySelectorAll('[data-i18n-title]')) el.title = T(el.getAttribute('data-i18n-title'));
-  drawLogo(); refreshStageStars(); accUI(); renderBoard();
+  drawLogo(); refreshStageStars(); accUI(); renderBoard(); visitUI();
   for (const ty of TYPES) if (tbtn[ty]) { if (tbtn[ty]._nm) tbtn[ty]._nm.textContent = TSHORT[ty]; tbtn[ty].title = TNAME[ty] + ' — ' + TDESC[ty]; }
   for (const k of SPELL_KEYS) if (sbtn[k]) { const S = SPELLS[k]; if (sbtn[k]._nm) sbtn[k]._nm.textContent = S.short || S.name; sbtn[k].title = S.name + ' — ' + S.desc; }
   $('bLang').textContent = LANG === 'zh' ? 'EN' : '中'; soundUI();
@@ -2956,7 +3059,33 @@ const BEST_T_KEY = 'voxelDefenseBestTime';
 function loadBestT() { try { return JSON.parse(localStorage.getItem(BEST_T_KEY) || '{}') || {}; } catch (err) { return {}; } }
 function saveBestT(stage, diff, t) { const S = loadBestT(); S[stage] = S[stage] || {}; if (!(S[stage][diff] <= t)) { S[stage][diff] = Math.round(t * 10) / 10; try { localStorage.setItem(BEST_T_KEY, JSON.stringify(S)); } catch (err) { } } }
 
+// ---- how many times the game page has been opened ----
+// counted once per browser tab (refreshing doesn't add more). With Supabase set up it is the total
+// for everyone; without it (or inside the claude.ai preview) it is this device's own count.
+const VISIT_KEY = 'voxelDefenseVisits';
+function countLocalVisit() {
+  let n = 0;
+  try { n = +localStorage.getItem(VISIT_KEY) || 0; if (!sessionStorage.getItem('vdSeen')) { n++; localStorage.setItem(VISIT_KEY, String(n)); sessionStorage.setItem('vdSeen', '1'); } } catch (err) { }
+  ACC.visitsMine = n; visitUI();
+}
+async function countGlobalVisit() {
+  if (!ACC.sb) return;
+  try {
+    let first = true; try { first = !sessionStorage.getItem('vdSeenAll'); } catch (err) { }
+    const res = first ? await ACC.sb.rpc('count_visit') : await ACC.sb.from('site_stats').select('visits').eq('id', 1).maybeSingle();
+    if (res.error) throw res.error;
+    const v = first ? Number(res.data) : Number(res.data && res.data.visits);
+    if (v > 0) { ACC.visitsAll = v; try { sessionStorage.setItem('vdSeenAll', '1'); } catch (err) { } }
+  } catch (err) { }
+  visitUI();
+}
+function visitUI() {
+  const el = $('visits'); if (!el) return;
+  const fmt = n => Number(n).toLocaleString(LANG === 'zh' ? 'zh-TW' : 'en-US');
+  el.textContent = ACC.visitsAll ? T('visitsAll', { n: fmt(ACC.visitsAll) }) : ACC.visitsMine ? T('visitsMine', { n: fmt(ACC.visitsMine) }) : '';
+}
 async function accInit() {
+  countLocalVisit();
   accUI();
   if (!ACC.on) return;
   if (IN_FRAME) { ACC.err = 'frame'; ACC.ready = true; accUI(); return; }
@@ -2971,7 +3100,7 @@ async function accUseClient(sb) {
     await accSetUser(data && data.session ? data.session.user : null);
     sb.auth.onAuthStateChange((ev, session) => { const u = session ? session.user : null; if ((u && u.id) !== (ACC.user && ACC.user.id)) accSetUser(u); });
   } catch (err) { ACC.err = 'load'; }
-  ACC.ready = true; accUI();
+  ACC.ready = true; accUI(); countGlobalVisit();
 }
 async function accSetUser(user) {
   ACC.user = user || null; ACC.nick = ''; ACC.err = '';

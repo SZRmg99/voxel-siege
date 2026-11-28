@@ -93,3 +93,26 @@ create or replace view public.leaderboard with (security_invoker = true) as
 grant select on public.leaderboard to anon, authenticated;
 grant select on public.profiles, public.progress to anon, authenticated;
 grant insert, update on public.profiles to authenticated;
+
+-- ---------- page-open counter (shown on the main menu) ----------
+create table if not exists public.site_stats (
+  id     int primary key check (id = 1),
+  visits bigint not null default 0
+);
+insert into public.site_stats (id, visits) values (1, 0) on conflict (id) do nothing;
+alter table public.site_stats enable row level security;
+drop policy if exists "stats are public" on public.site_stats;
+create policy "stats are public" on public.site_stats for select using (true);
+grant select on public.site_stats to anon, authenticated;
+
+-- the game calls this once per browser tab; it adds 1 and returns the new total
+create or replace function public.count_visit()
+returns bigint
+language sql
+security definer
+set search_path = public
+as $$
+  update public.site_stats set visits = visits + 1 where id = 1 returning visits;
+$$;
+revoke all on function public.count_visit() from public;
+grant execute on function public.count_visit() to anon, authenticated;
