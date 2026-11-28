@@ -1340,12 +1340,8 @@ function findTarget(t, range, exclude) {
   for (const e of enemies) {
     if (!e.alive || e === exclude || (e.fly && !air) || e.s < 0.9) continue;
     const dx = e.x - t.x, dz = e.z - t.z; if (dx * dx + dz * dz > r2) continue;
-    const mode = t.mode || 'first';
-    let sc = mode === 'strong' ? e.hp : mode === 'close' ? -Math.sqrt(dx * dx + dz * dz) * 50 : e.s;
-    if (t.type === 'cannon' && mode === 'first') { let c = 0; for (const o of enemies) if (o.alive && !o.fly && (o.x - e.x) ** 2 + (o.z - e.z) ** 2 < 2.5) c++; sc = c * 25 + e.s * 0.3; }
-    else if (t.type === 'frost') sc += (e.slowT > 0.4 || e.frozenT > 0 ? -5000 : 0) + (e.d.big && mode === 'first' ? 60 : 0);
-    else if (t.type === 'lightning' && mode === 'first') sc += e.fly ? 30 : 0;
-    if (exclude) sc = rand();
+    // every tower simply aims at the closest enemy in range
+    const sc = -(dx * dx + dz * dz);
     if (sc > bs) { bs = sc; best = e; }
   }
   return best;
@@ -1516,7 +1512,7 @@ function updateFireworks(dt) {
 }
 
 // ================= WAVES =================
-const HPA = 0.1, HPB = 0.005, WAVE_GAP = 15;
+const HPA = 0.06, HPB = 0.005, WAVE_GAP = 15;
 const hpScale = w => 1 + HPA * (w - 1) + HPB * (w - 1) * (w - 1);
 const SPECIAL = { 5: [['boss', 1]], 10: [['bull', 1], ['boss', 1]], 13: [['boss', 2]], 15: [['witch', 3]], 18: [['boss', 2]], 20: [['boss', 3], ['witch', 2]] };
 function makeWave(w) {
@@ -1840,8 +1836,8 @@ const MODES = ['first', 'strong', 'close'], MODE_LABEL = { first: 'First', stron
 const SPELLS = {
   meteor: { name: 'Meteor', glyph: '☄️', cost: 60, cd: 20, target: true, r: 2.6, key: 'z', desc: 'Big blast where you tap' },
   frost: { name: 'Frost Nova', short: 'Frost', glyph: '❄️', cost: 45, cd: 24, target: true, r: 3.2, key: 'x', desc: 'Freezes enemies in place' },
-  storm: { name: 'Storm', glyph: '⚡', cost: 70, cd: 32, target: false, key: 'c', desc: 'Lightning strikes all over' },
-  repair: { name: 'Repair', glyph: '🛠️', cost: 90, cd: 40, target: false, key: 'v', desc: 'Restore 25 castle health' },
+  storm: { name: 'Storm', glyph: '⚡', cost: 80, cd: 32, target: false, key: 'c', desc: 'Lightning strikes all over' },
+  repair: { name: 'Repair', glyph: '🛠️', cost: 100, cd: 40, target: false, key: 'v', desc: 'Restore 5 castle health' },
 };
 const SPELL_KEYS = Object.keys(SPELLS);
 const TIPS = {
@@ -1892,6 +1888,7 @@ function updateMarkers() {
 // ================= PLAYER ACTIONS =================
 const meteors = [];
 function noGoldMsg() { toast(T('noGold'), 'warn'); sfx('error'); }
+const REPAIR_HP = 5;   // castle health restored by one Repair
 const SPELL_DMG = { meteor: 200, frost: 110, storm: 100 };
 let immuneToastT = -9;
 function immuneFx(e) {
@@ -1961,7 +1958,7 @@ function castSpell(key, x, z) {
     game.storm = { n: 14, t: 0, dmg: SPELL_DMG.storm * pw };
     toast(T('stormT'), 'good');
   } else {
-    game.castleHP = Math.min(100, game.castleHP + 25);
+    game.castleHP = Math.min(100, game.castleHP + REPAIR_HP);
     const c = world.castle;
     for (let i = 0; i < 60; i++) glow.spawn(c.cx + rnd(-4, 4), GROUND + rnd(0, 5), c.cz + rnd(-4, 4), 0, rnd(1, 3), 0, rnd(0.8, 1.4), rnd(0.08, 0.15), 0.02, [0.5, 1, 0.55], GOLD1, -1, 0.5, 0, 4);
     flash(c.cx, GROUND + 4, c.cz, 0x8dffa6, 40); toast(T('repaired'), 'good'); sfx('heal');
@@ -2014,7 +2011,7 @@ const I18N = {
   en: {
     logoA: 'VOXEL', logoB: 'DEFENSE', stage: 'Stage', soon: 'Coming soon...', sStage: 'Stage', sHits: 'Castle hits', bestStars: 'Best stars on this difficulty', star1: 'Clear the stage', star2: 'Defeat every Iron Warlord (the Bull Demon King doesn’t count)', star3: 'Castle hit no more than 2 times and above 90 HP', star3x: 'hit {n} times · {hp} HP',
     how1: '<b>Build</b>Pick a tower at the bottom, then tap a glowing tile beside the road.',
-    how2: '<b>Upgrade</b>Tap a tower to upgrade it, sell it, or change which enemy it aims at.',
+    how2: '<b>Upgrade</b>Tap a tower to upgrade or sell it. Towers always shoot the closest enemy.',
     how3: '<b>Spells</b>Tap a spell, then tap the map. Spells cost gold and need time to recharge.',
     how4: '<b>Gold</b>Enemies drop coins. Every wave you clear pays a bonus (the castle does not repair itself). A new wave comes every 15 seconds, even if the last one is still marching in — but never more than 4 waves at once. Call it early for extra gold.',
     how5: '<b>View</b>Drag to spin · pinch or scroll to zoom · two fingers or right-drag to move around.',
@@ -2040,7 +2037,7 @@ const I18N = {
     tshort: { arrow: 'Arrow', cannon: 'Cannon', frost: 'Frost', lightning: 'Tesla', flame: 'Flame' },
     tdesc: { arrow: 'Fast shots · hits flyers', cannon: 'Splash damage · can crit · ground only', frost: 'Ice shots slow up to 3 enemies · hits flyers', lightning: 'Zaps jump between enemies', flame: 'Sets groups on fire for 5 s · short range · ground only' },
     modes: { first: 'First', strong: 'Strongest', close: 'Closest' },
-    spells: { meteor: { name: 'Meteor', desc: 'Big blast where you tap' }, frost: { name: 'Frost Nova', short: 'Frost', desc: 'Freezes enemies in place' }, storm: { name: 'Storm', desc: 'Lightning strikes all over' }, repair: { name: 'Repair', desc: 'Restore 25 castle health' } },
+    spells: { meteor: { name: 'Meteor', desc: 'Big blast where you tap' }, frost: { name: 'Frost Nova', short: 'Frost', desc: 'Freezes enemies in place' }, storm: { name: 'Storm', desc: 'Lightning strikes all over' }, repair: { name: 'Repair', desc: 'Restore 5 castle health' } },
     tips: {
       1: 'Enemies follow the road to your castle.\nBuild towers beside the road!', 2: 'Bats! Cannons and Flame\ntowers can’t hit them.', 3: 'Stone golems are tough.\nFrost slows them down.',
       5: '⚠ The Iron Warlord is coming!\nHe heals and weakens nearby towers.', 10: '⚠ Bull Demon King + an Iron Warlord!\nThe Bull is immune to spells and smashes towers!', 15: '⚠ Witches incoming, one by one!\nThey raise skeletons — arrows pierce their shield.', 20: 'Final wave — three Iron Warlords and two Witches!\nEverything you’ve got!',
@@ -2048,10 +2045,10 @@ const I18N = {
     cx: {
       runner: { name: 'Goblin Runner', tags: [['Fast', 'g']], desc: 'Small and very fast. Comes in big packs, but goes down quickly.', tip: 'Arrow and Flame towers handle packs well.' },
       grunt: { name: 'Orc Warrior', tags: [['Armoured', 'b']], desc: 'Soldier with a shield and axe. Steadier and sturdier than goblins.', tip: 'When they bunch up, one Cannon shot hits several.' },
-      brute: { name: 'Stone Golem', tags: [['Tanky', 'b'], ['Slow', '']], desc: 'A walking boulder with huge health. Every step shakes the ground.', tip: 'Slow it with Frost, then set towers to aim at “Strongest”.' },
+      brute: { name: 'Stone Golem', tags: [['Tanky', 'b'], ['Slow', '']], desc: 'A walking boulder with huge health. Every step shakes the ground.', tip: 'Slow it with Frost so your towers get more time to hit it.' },
       flyer: { name: 'Bat', tags: [['Flying', 'p']], desc: 'Flies above the road. Cannons and Flame towers cannot reach it.', tip: 'Arrow, Frost and Tesla towers can shoot it down.' },
       boss: { name: 'Iron Warlord', tags: [['Boss', 'r'], ['Tanky', 'b'], ['Regen', 'g'], ['Aura', 'p']], desc: 'Arrives on wave 5 (1), wave 10 (1, with the Bull Demon King), wave 13 (2), wave 18 (2) and wave 20 (3). Every 5 seconds he heals 5% of his current health. Purple aura around him: towers inside deal 10% less damage per second, and other monsters inside get 3% more health.', tip: 'Kill him fast before he heals — and keep him out of the middle of your towers.' },
-      bull: { name: 'Bull Demon King', tags: [['Special boss', 'r'], ['Spell immune', 'p']], desc: 'Special boss of wave 10. Spells do nothing to him. When he walks past your towers he swings his club at one of them — at most once every 10 seconds, with a 70% chance to wreck it.', tip: 'Kill him fast — set towers to “Strongest”. Wrecked tiles can be built on again.' },
+      bull: { name: 'Bull Demon King', tags: [['Special boss', 'r'], ['Spell immune', 'p']], desc: 'Special boss of wave 10. Spells do nothing to him. When he walks past your towers he swings his club at one of them — at most once every 10 seconds, with a 70% chance to wreck it.', tip: 'Kill him fast — clear the small fry around him so towers aim at him. Wrecked tiles can be built on again.' },
       witch: { name: 'Witch', tags: [['Summoner', 'p'], ['Armor', 'b'], ['Aura', 'g']], desc: 'Three arrive on wave 15, one after another, and two more walk in with the Iron Warlords on the final wave. Every 5 seconds each one raises 5 skeletons. Magic shield: takes 20% less damage from everything except arrow towers. Green aura: towers she walks past attack 10% slower.', tip: 'Kill the witches first or the skeletons never stop. Arrow towers ignore her shield.' },
       skeleton: { name: 'Skeleton', tags: [['Summoned', '']], desc: 'Raised by witches. Weak, walks at the witch’s pace, drops no gold and only does 1 damage to the castle.', tip: 'Splash towers like Cannon and Tesla clear them quickly.' },
       arrow: { tags: [['Hits flyers', 'p'], ['Cheap', 'g']], desc: 'Fires crossbow bolts quickly. Cheap, reliable and able to hit flying enemies. At level 3 it shoots two bolts at once.', tip: 'A great first tower.' },
@@ -2062,13 +2059,13 @@ const I18N = {
       meteor: { desc: 'Calls down a flaming meteor where you tap. Huge damage over a wide area and sets enemies on fire.', tip: 'Aim slightly ahead of a big group.' },
       frostS: { desc: 'Freezes every enemy in the area solid for about 3 seconds (bosses less).', tip: 'Freeze enemies inside your towers’ range.' },
       storm: { desc: 'Fourteen lightning bolts strike enemies all over the map within a few seconds.', tip: 'Best when lots of enemies are on the road.' },
-      repair: { desc: 'Repairs the castle by 25 health (up to 100). No damage.', tip: 'An emergency button — towers are usually better value.' },
+      repair: { desc: 'Repairs the castle by 5 health (up to 100). No damage.', tip: 'An emergency button — towers are usually better value.' },
     },
   },
   zh: {
     logoA: '方塊', logoB: '塔防', stage: '關卡', soon: '敬請期待...', sStage: '關卡', sHits: '城堡被打到', bestStars: '這個難度的最佳星數', star1: '通關', star2: '打倒所有鋼鐵督軍（牛魔王不算）', star3: '城堡被打到不超過 2 次，而且血量高於 90', star3x: '被打到 {n} 次 · 剩 {hp} 血',
     how1: '<b>建造</b>先點下方的防禦塔，再點道路旁邊發光的格子。',
-    how2: '<b>升級</b>點一下防禦塔，可以升級、賣掉，或改變它優先攻擊的敵人。',
+    how2: '<b>升級</b>點一下防禦塔，可以升級或賣掉。防禦塔一律攻擊離自己最近的敵人。',
     how3: '<b>法術</b>點法術，再點地圖施放。法術要花金幣，用完需要時間冷卻。',
     how4: '<b>金幣</b>打倒敵人會掉金幣。每清完一波有獎勵金幣（城堡不會自己回血）。每 15 秒自動來一波，就算上一波還沒走完也會來，但場上最多同時 4 波。提早叫下一波還能多拿金幣。',
     how5: '<b>視角</b>拖曳可旋轉 · 雙指捏合或滾輪縮放 · 雙指拖曳或滑鼠右鍵拖曳可移動畫面。',
@@ -2094,7 +2091,7 @@ const I18N = {
     tshort: { arrow: '箭塔', cannon: '加農砲', frost: '冰霜', lightning: '電塔', flame: '龍焰' },
     tdesc: { arrow: '射速快 · 能打飛行敵人', cannon: '範圍爆炸 · 會暴擊 · 只打地面', frost: '命中時減速最多 3 隻 · 能打飛行敵人', lightning: '閃電會跳到其他敵人', flame: '噴火並灼燒 5 秒 · 射程短 · 只打地面' },
     modes: { first: '最前面', strong: '最強', close: '最近' },
-    spells: { meteor: { name: '隕石', desc: '在點擊處造成大爆炸' }, frost: { name: '冰霜新星', short: '冰凍', desc: '把範圍內的敵人凍住' }, storm: { name: '雷暴', desc: '閃電隨機劈向敵人' }, repair: { name: '修復', desc: '城堡回復 25 血量' } },
+    spells: { meteor: { name: '隕石', desc: '在點擊處造成大爆炸' }, frost: { name: '冰霜新星', short: '冰凍', desc: '把範圍內的敵人凍住' }, storm: { name: '雷暴', desc: '閃電隨機劈向敵人' }, repair: { name: '修復', desc: '城堡回復 5 點血量' } },
     tips: {
       1: '敵人會沿著道路走向城堡。\n在道路旁邊蓋防禦塔！', 2: '蝙蝠來了！加農砲和龍焰塔\n打不到飛行敵人。', 3: '石巨人很耐打。\n用冰霜塔讓它變慢。',
       5: '⚠ 鋼鐵督軍要來了！\n他會回血，還會削弱身邊的塔。', 10: '⚠ 牛魔王 + 鋼鐵督軍！\n牛魔王法術無效，還會槌壞防禦塔！', 15: '⚠ 女巫會分批出現！\n會召喚骷髏兵，箭塔能無視她的護盾。', 20: '最後一波：三個鋼鐵督軍加兩個女巫！\n使出全力吧！',
@@ -2102,10 +2099,10 @@ const I18N = {
     cx: {
       runner: { name: '哥布林疾行者', tags: [['快速', 'g']], desc: '個子小、跑超快，常常一大群衝過來，但很容易打倒。', tip: '箭塔和龍焰塔很適合對付成群的小怪。' },
       grunt: { name: '獸人戰士', tags: [['重裝', 'b']], desc: '拿著盾牌和斧頭的士兵，比哥布林更穩、更耐打。', tip: '它們擠在一起時，加農砲一發就能炸到好幾個。' },
-      brute: { name: '石巨人', tags: [['高血量', 'b'], ['緩慢', '']], desc: '會走路的大石頭，血量非常多，每走一步地面都會震動。', tip: '先用冰霜減速，再把防禦塔目標改成「最強」集中攻擊。' },
+      brute: { name: '石巨人', tags: [['高血量', 'b'], ['緩慢', '']], desc: '會走路的大石頭，血量非常多，每走一步地面都會震動。', tip: '先用冰霜減速，讓防禦塔有更多時間打它。' },
       flyer: { name: '蝙蝠', tags: [['飛行', 'p']], desc: '在道路上空飛行，加農砲和龍焰塔打不到它。', tip: '箭塔、冰霜塔和特斯拉電塔都能把它打下來。' },
       boss: { name: '鋼鐵督軍', tags: [['首領', 'r'], ['高血量', 'b'], ['回血', 'g'], ['光環', 'p']], desc: '出現在第 5 波（1 個）、第 10 波（1 個，跟牛魔王一起）、第 13 波（2 個）、第 18 波（2 個）、第 20 波（3 個）。每 5 秒恢復目前血量的 5%。身邊有一圈紫色光環：圈內的防禦塔每秒傷害降低 10%，圈內的其他怪物血量提高 3%。', tip: '要趁他還沒補血前快速打倒，別讓他走進防禦塔最密集的地方。' },
-      bull: { name: '牛魔王', tags: [['特殊首領', 'r'], ['免疫法術', 'p']], desc: '第 10 波的特殊首領。法術對牠無效。走過防禦塔旁邊時會揮鐵棍槌塔，最多每 10 秒一次，有 70% 機率把塔槌壞。', tip: '要盡快打倒牠，把防禦塔目標改成「最強」。被槌壞的格子可以重新蓋。' },
+      bull: { name: '牛魔王', tags: [['特殊首領', 'r'], ['免疫法術', 'p']], desc: '第 10 波的特殊首領。法術對牠無效。走過防禦塔旁邊時會揮鐵棍槌塔，最多每 10 秒一次，有 70% 機率把塔槌壞。', tip: '要盡快打倒牠，先清掉牠身邊的小怪，防禦塔才會打牠。被槌壞的格子可以重新蓋。' },
       witch: { name: '女巫', tags: [['召喚師', 'p'], ['護甲', 'b'], ['光環', 'g']], desc: '第 15 波會陸續出現 3 個，最後一波還會有 2 個跟鋼鐵督軍一起出現。每 5 秒，每個女巫都會召喚 5 隻骷髏兵。有魔法護盾：受到的傷害減少 20%，但箭塔不受影響。身邊有一圈綠色光環：她走過的防禦塔攻擊速度降低 10%。', tip: '一定要先打倒女巫，不然骷髏兵會一直冒出來。箭塔可以無視她的護盾。' },
       skeleton: { name: '骷髏兵', tags: [['召喚物', '']], desc: '由女巫召喚。很脆弱，走速跟女巫一樣，不掉金幣，打到城堡只扣 1 血。', tip: '加農砲、特斯拉電塔這種範圍攻擊可以很快清掉。' },
       arrow: { tags: [['可打飛行', 'p'], ['便宜', 'g']], desc: '快速發射弩箭，便宜又可靠，也能打飛行敵人。3 級時一次射兩支箭。', tip: '很適合當第一座塔。' },
@@ -2116,7 +2113,7 @@ const I18N = {
       meteor: { desc: '在你點擊的位置召喚火焰隕石，大範圍高傷害，還會讓敵人燃燒。', tip: '瞄準敵群稍微前面一點的位置。' },
       frostS: { desc: '把範圍內所有敵人凍住約 3 秒（首領時間較短）。', tip: '在防禦塔射程內凍住敵人最划算。' },
       storm: { desc: '幾秒內落下 14 道閃電，劈向全地圖的敵人。', tip: '道路上敵人很多的時候使用效果最好。' },
-      repair: { desc: '城堡回復 25 點血量（最多到 100）。', tip: '緊急時才用，平常把金幣拿去蓋塔通常比較划算。' },
+      repair: { desc: '城堡回復 5 點血量（最多到 100）。', tip: '緊急時才用，平常把金幣拿去蓋塔通常比較划算。' },
     },
   },
 };
@@ -2423,7 +2420,6 @@ addEventListener('keydown', e => {
   else if (k === 'f') toggleSpeed();
   else if (k === 'n') callWave();
   else if (k === 'u') doUpgrade(ui.sel);
-  else if (k === 't') cycleMode(ui.sel);
   else if (k === 'delete' || k === 'backspace') doSell(ui.sel);
   else if (k === 'h') homeView();
   else if (k === 'b') openCodex();
@@ -2513,7 +2509,7 @@ function buildUI() {
   selEl.addEventListener('click', e => {
     const a = e.target && e.target.closest ? e.target.closest('[data-a]') : null; if (!a) return;
     const act = a.getAttribute('data-a'), t = ui.sel;
-    if (act === 'close') selectTower(null); else if (act === 'up') doUpgrade(t); else if (act === 'sell') doSell(t); else if (act === 'mode') cycleMode(t);
+    if (act === 'close') selectTower(null); else if (act === 'up') doUpgrade(t); else if (act === 'sell') doSell(t);
   });
   hintEl.addEventListener('click', cancelModes);
   bWave.addEventListener('click', callWave);
@@ -2589,7 +2585,7 @@ function uiUpdate() {
         + `<div class="st">${st.map((s, i) => `<div><b>${s[0]}</b>${s[1]}${nx && nx[i][1] !== s[1] ? ` <span class="nx">→ ${nx[i][1]}</span>` : ''}</div>`).join('')}</div>`
         + (t.weak ? `<div class="wk">${T('weakT')}</div>` : '') + (t.hexed ? `<div class="wk hx">${T('hexT')}</div>` : '')
         + `<div class="bt"><button class="btn up" data-a="up" ${!nx || game.gold < cost || t.build < 1 ? 'disabled' : ''}>${nx ? `⬆ ${T('upgrade')} <span class="cost"><i></i>${cost}</span>` : T('maxLevel')}</button>`
-        + `<button class="btn" data-a="mode" title="${T('aimTitle')}">🎯 ${MODE_LABEL[t.mode]}</button><button class="btn sell" data-a="sell">${T('sell')} +${Math.floor(t.invest * 0.7)}</button></div>`;
+        + `<button class="btn sell" data-a="sell">${T('sell')} +${Math.floor(t.invest * 0.7)}</button></div>`;
       selEl.className = 'ui panel'; placeAboveBar(selEl);
     }
   }
