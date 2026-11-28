@@ -26,6 +26,9 @@ create table if not exists public.progress (
   primary key (user_id, stage, difficulty)
 );
 
+-- nicknames must be unique (upper / lower case and spaces around them don't count as different)
+create unique index if not exists profiles_nickname_unique on public.profiles (lower(btrim(nickname)));
+
 -- ---------- Row Level Security ----------
 alter table public.profiles enable row level security;
 alter table public.progress enable row level security;
