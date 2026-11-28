@@ -1636,13 +1636,15 @@ const hpScale = w => 1 + HPA * (w - 1) + HPB * (w - 1) * (w - 1);
 // 1-2: its own shorter road (less time to shoot), monsters a bit tougher, 2 warlords on wave 10,
 //      and the Hell Dragon opens wave 20, followed by the warlords and witches.
 const STAGES = {
-  '1-1': { layouts: [0, 1], hp: 1, gold: 0,
+  '1-1': { layouts: [0, 1], hp: 1, gold: 0, noTower: ['sniper'],
     special: { 5: [['boss', 1]], 10: [['bull', 1], ['boss', 1]], 13: [['boss', 2]], 15: [['witch', 3]], 18: [['boss', 2]], 20: [['boss', 3], ['witch', 2]] } },
   '1-2': { layouts: [2], hp: 1.1, gold: 0,
     special: { 5: [['boss', 1]], 10: [['boss', 2]], 13: [['boss', 2]], 15: [['witch', 3]], 18: [['boss', 2]], 20: [['dragon', 1], ['boss', 3], ['witch', 2]] } },
 };
 const stageOf = () => STAGES[game && game.mode === 'play' && STAGES[game.stage] ? game.stage : '1-1'];
 const specialFor = w => stageOf().special[w] || [];
+// some towers unlock in later stages (the sniper only from 1-2)
+const towerAllowed = ty => !(stageOf().noTower || []).includes(ty);
 function makeWave(w) {
   // capped wave size: 9 enemies on wave 1, never more than 34 (+ a boss every 5th wave)
   const total = Math.min(8 + Math.round(w * 1.3), 34);
@@ -1734,7 +1736,7 @@ function aiUpdate(dt) {
   ai.t -= dt; if (ai.t > 0 || game.state !== 'play') return; ai.t = rnd(0.7, 1.4);
   const counts = {}; for (const k of TYPES) counts[k] = 0; for (const t of towers) counts[t.type]++;
   const flyT = game.wave >= 3, bossNear = game.wave % 5 >= 4 || game.wave % 5 === 0 || game.wave >= MAX_WAVE - 1;
-  const need = ty => { if (ty === 'sniper') return game.wave >= 4 && counts.sniper < 2 ? 0.9 : 0; let n = 1 / (1 + counts[ty] * 0.3); if (flyT) n *= DEF[ty].air ? 1.25 : 0.9; if (bossNear && (ty === 'lightning' || ty === 'flame' || ty === 'cannon')) n *= 1.15; if (ty === 'frost' && counts.frost >= 3) n *= 0.5; return n; };
+  const need = ty => { if (!towerAllowed(ty)) return 0; if (ty === 'sniper') return game.wave >= 4 && counts.sniper < 2 ? 0.9 : 0; let n = 1 / (1 + counts[ty] * 0.3); if (flyT) n *= DEF[ty].air ? 1.25 : 0.9; if (bossNear && (ty === 'lightning' || ty === 'flame' || ty === 'cannon')) n *= 1.15; if (ty === 'frost' && counts.frost >= 3) n *= 0.5; return n; };
   const opts = [];
   if (towers.length < MAX_TOWERS) for (const ty of TYPES) {
     let best = null, bc = 0;
@@ -2043,6 +2045,7 @@ function immuneFx(e) {
   if (game.time - immuneToastT > 3) { immuneToastT = game.time; toast(T('immune'), 'warn'); sfx('immune'); }
 }
 function tryBuild(type, spot) {
+  if (!towerAllowed(type)) return false;
   const cost = DEF[type].cost[0];
   if (game.gold < cost) { noGoldMsg(); return false; }
   if (!spot || spot.used || spot.blocked) return false;
@@ -2069,7 +2072,7 @@ function doSell(t) {
 function cycleMode(t) { if (!t) return; t.mode = MODES[(MODES.indexOf(t.mode) + 1) % MODES.length]; t.target = null; ui.selKey = null; }
 function selectTower(t) { ui.sel = t; ui.selKey = null; if (t) { ui.build = null; ui.spell = null; } }
 function setBuild(type) {
-  if (game.state !== 'play') return;
+  if (game.state !== 'play' || !towerAllowed(type)) return;
   if (ui.build === type) { ui.build = null; return; }
   if (game.gold < DEF[type].cost[0]) { noGoldMsg(); return; }
   ui.build = type; ui.spell = null; ui.sel = null;
@@ -2166,7 +2169,7 @@ const I18N = {
     keys: 'Keys: 1–6 towers · Z X C V spells · Space pause · F speed · N next wave · B codex · Q/E spin · WASD move',
     paused: 'Paused', resume: 'Resume', restart: 'Restart', quit: 'Quit to menu', again: 'Play again', menu: 'Menu',
     hudWave: 'Wave', hudGold: 'Gold', hudCastle: 'Castle', hudDefeated: 'Defeated', hudTime: 'Time',
-    tZoomIn: 'Zoom in', tZoomOut: 'Zoom out', tSpinL: 'Spin left (Q)', tSpinR: 'Spin right (E)', tHome: 'Reset view', tSpeed: 'Game speed (F)', tPause: 'Pause (Space)', tLang: 'Language / 語言', codexTitle: 'Codex (B)', tSound: 'Mute / unmute', sndMusic: 'Music', sndSfx: 'Sound', on: 'On', off: 'Off', sndFmt: '{k}: {v}', smashed: 'The Bull Demon King smashed your {name}!', burned: 'The Hell Dragon burned down your {name}!', accT: 'Account', lbBtn: 'Leaderboard', lbT: 'Leaderboard', accSignInShort: 'Sign in', accGoogle: 'Sign in with Google', accWhy: 'Sign in with your Google account to keep your stars on every device and get on the leaderboard. We only keep a nickname you choose.', accHello: 'Signed in. Your best results are saved to your account. This nickname is shown on the leaderboard:', accNick: 'Nickname (max 16)', accSave: 'Save', accSignOut: 'Sign out', accNickSaved: 'Nickname saved', accLoading: 'Loading…', accNetErr: 'Could not reach the server. Try again later.', accLoadErr: 'Accounts can’t load here. Open the game from its GitHub Pages link to sign in.', accOpenPages: 'Open the game page', visitsAll: '👁 Total game opens: {n}', visitsMine: '👁 Times you have opened the game: {n}', lbEmpty: 'No results yet — be the first!', lbNote: 'Ranked by stars, then by fastest time. One line per player: your best result.', accSending: 'Uploading your result…', accSent: 'Result uploaded to the leaderboard ✓', accSendFail: 'Could not upload the result.', accLoginToSend: 'Sign in on the main menu to put results on the leaderboard.', dragonCome: '⚠ The Hell Dragon arrives!\nIt burns down upgraded towers!', bossOnly: 'Only shoots bosses', star2b: 'Defeat every Iron Warlord and the Hell Dragon', slowArea: 'Slow area', max3: 'Slows at most 3 enemies per shot', weakT: 'Weakened by the Warlord: −10% damage', hexT: 'Hexed by a Witch: −10% attack speed',
+    tZoomIn: 'Zoom in', tZoomOut: 'Zoom out', tSpinL: 'Spin left (Q)', tSpinR: 'Spin right (E)', tHome: 'Reset view', tSpeed: 'Game speed (F)', tPause: 'Pause (Space)', tLang: 'Language / 語言', codexTitle: 'Codex (B)', tSound: 'Mute / unmute', sndMusic: 'Music', sndSfx: 'Sound', on: 'On', off: 'Off', sndFmt: '{k}: {v}', smashed: 'The Bull Demon King smashed your {name}!', burned: 'The Hell Dragon burned down your {name}!', accT: 'Account', lbBtn: 'Leaderboard', lbT: 'Leaderboard', accSignInShort: 'Sign in', accGoogle: 'Sign in with Google', accWhy: 'Sign in with your Google account to keep your stars on every device and get on the leaderboard. We only keep a nickname you choose.', accHello: 'Signed in. Your best results are saved to your account. This nickname is shown on the leaderboard:', accNick: 'Nickname (max 16)', accSave: 'Save', accSignOut: 'Sign out', accNickSaved: 'Nickname saved', accLoading: 'Loading…', accNetErr: 'Could not reach the server. Try again later.', accLoadErr: 'Accounts can’t load here. Open the game from its GitHub Pages link to sign in.', accOpenPages: 'Open the game page', visitsAll: '👁 Total game opens: {n}', visitsMine: '👁 Times you have opened the game: {n}', lbEmpty: 'No results yet — be the first!', lbNote: 'Ranked by stars, then by fastest time. One line per player: your best result.', accSending: 'Uploading your result…', accSent: 'Result uploaded to the leaderboard ✓', accSendFail: 'Could not upload the result.', accLoginToSend: 'Sign in on the main menu to put results on the leaderboard.', dragonCome: '⚠ The Hell Dragon arrives!\nIt burns down upgraded towers!', bossOnly: 'Only shoots bosses', sniperFrom: 'Available from stage 1-2 (not in 1-1)', star2b: 'Defeat every Iron Warlord and the Hell Dragon', slowArea: 'Slow area', max3: 'Slows at most 3 enemies per shot', weakT: 'Weakened by the Warlord: −10% damage', hexT: 'Hexed by a Witch: −10% attack speed',
     codex: 'Codex', codexT: 'Codex', tabEnemies: 'Enemies', tabTowers: 'Towers', tabSpells: 'Spells',
     victory: 'Victory!', fallen: 'The castle has fallen', victoryT: '🏆 Victory!', fallenT: 'The castle has fallen!',
     sTime: 'Final time', sWaves: 'Waves', sDefeated: 'Defeated', sCastle: 'Castle', sDiff: 'Difficulty',
@@ -2222,7 +2225,7 @@ const I18N = {
     keys: '按鍵：1–6 防禦塔 · Z X C V 法術 · 空白鍵 暫停 · F 速度 · N 下一波 · B 圖鑑 · Q/E 旋轉 · WASD 移動',
     paused: '已暫停', resume: '繼續', restart: '重新開始', quit: '回到主選單', again: '再玩一次', menu: '主選單',
     hudWave: '波次', hudGold: '金幣', hudCastle: '城堡', hudDefeated: '擊敗', hudTime: '時間',
-    tZoomIn: '放大', tZoomOut: '縮小', tSpinL: '向左轉 (Q)', tSpinR: '向右轉 (E)', tHome: '重設視角', tSpeed: '遊戲速度 (F)', tPause: '暫停（空白鍵）', tLang: 'Language / 語言', codexTitle: '圖鑑 (B)', tSound: '靜音／開聲音', sndMusic: '音樂', sndSfx: '音效', on: '開', off: '關', sndFmt: '{k}：{v}', smashed: '牛魔王槌壞了你的{name}！', burned: '地獄龍燒毀了你的{name}！', accT: '帳號', lbBtn: '排行榜', lbT: '排行榜', accSignInShort: '登入', accGoogle: '用 Google 帳號登入', accWhy: '用 Google 帳號登入後，星數會存在帳號裡，換裝置也不會不見，還能登上排行榜。我們只保存你自己取的暱稱。', accHello: '已登入，最佳成績會存在你的帳號裡。排行榜上顯示的暱稱：', accNick: '暱稱（最多 16 字）', accSave: '儲存', accSignOut: '登出', accNickSaved: '暱稱已儲存', accLoading: '載入中…', accNetErr: '連不上伺服器，請稍後再試。', accLoadErr: '這裡無法使用帳號功能，請從 GitHub Pages 的遊戲連結開啟再登入。', accOpenPages: '開啟遊戲網頁', visitsAll: '👁 遊戲已經被開啟 {n} 次', visitsMine: '👁 你已經開啟這個遊戲 {n} 次', lbEmpty: '還沒有人上榜，搶第一吧！', lbNote: '先比星數，再比最快時間。每位玩家只列出自己的最佳成績。', accSending: '正在上傳成績…', accSent: '成績已上傳到排行榜 ✓', accSendFail: '成績上傳失敗。', accLoginToSend: '在主選單登入後，成績就會上傳到排行榜。', dragonCome: '⚠ 地獄龍降臨！\n牠會燒毀升級過的防禦塔！', bossOnly: '只打首領', star2b: '打倒所有鋼鐵督軍和地獄龍', slowArea: '減速範圍', max3: '每發最多減速 3 隻', weakT: '被督軍光環削弱：傷害 −10%', hexT: '被女巫減緩：攻速 −10%',
+    tZoomIn: '放大', tZoomOut: '縮小', tSpinL: '向左轉 (Q)', tSpinR: '向右轉 (E)', tHome: '重設視角', tSpeed: '遊戲速度 (F)', tPause: '暫停（空白鍵）', tLang: 'Language / 語言', codexTitle: '圖鑑 (B)', tSound: '靜音／開聲音', sndMusic: '音樂', sndSfx: '音效', on: '開', off: '關', sndFmt: '{k}：{v}', smashed: '牛魔王槌壞了你的{name}！', burned: '地獄龍燒毀了你的{name}！', accT: '帳號', lbBtn: '排行榜', lbT: '排行榜', accSignInShort: '登入', accGoogle: '用 Google 帳號登入', accWhy: '用 Google 帳號登入後，星數會存在帳號裡，換裝置也不會不見，還能登上排行榜。我們只保存你自己取的暱稱。', accHello: '已登入，最佳成績會存在你的帳號裡。排行榜上顯示的暱稱：', accNick: '暱稱（最多 16 字）', accSave: '儲存', accSignOut: '登出', accNickSaved: '暱稱已儲存', accLoading: '載入中…', accNetErr: '連不上伺服器，請稍後再試。', accLoadErr: '這裡無法使用帳號功能，請從 GitHub Pages 的遊戲連結開啟再登入。', accOpenPages: '開啟遊戲網頁', visitsAll: '👁 遊戲已經被開啟 {n} 次', visitsMine: '👁 你已經開啟這個遊戲 {n} 次', lbEmpty: '還沒有人上榜，搶第一吧！', lbNote: '先比星數，再比最快時間。每位玩家只列出自己的最佳成績。', accSending: '正在上傳成績…', accSent: '成績已上傳到排行榜 ✓', accSendFail: '成績上傳失敗。', accLoginToSend: '在主選單登入後，成績就會上傳到排行榜。', dragonCome: '⚠ 地獄龍降臨！\n牠會燒毀升級過的防禦塔！', bossOnly: '只打首領', sniperFrom: '從關卡 1-2 開始才能使用（1-1 不能蓋）', star2b: '打倒所有鋼鐵督軍和地獄龍', slowArea: '減速範圍', max3: '每發最多減速 3 隻', weakT: '被督軍光環削弱：傷害 −10%', hexT: '被女巫減緩：攻速 −10%',
     codex: '圖鑑', codexT: '圖鑑', tabEnemies: '怪物', tabTowers: '防禦塔', tabSpells: '法術',
     victory: '勝利！', fallen: '城堡淪陷了', victoryT: '🏆 勝利！', fallenT: '城堡淪陷了！',
     sTime: '最終時間', sWaves: '波次', sDefeated: '擊敗', sCastle: '城堡', sDiff: '難度',
@@ -2889,6 +2892,7 @@ function resetRun(mode = 'demo', diff = 'normal') {
   ui.build = null; ui.spell = null; ui.sel = null; ui.selKey = null; ui.hintKey = 'x'; uiS.wave = ''; uiS.tw = {}; uiS.sp = {}; novaRing.visible = false; setGhost(null);
   for (const k of SPELL_KEYS) if (sbtn[k]) sbtn[k]._cdv = -1;
   document.body.classList.toggle('playing', mode === 'play');
+  for (const ty of TYPES) if (tbtn[ty]) tbtn[ty].style.display = towerAllowed(ty) ? '' : 'none';   // e.g. no sniper in 1-1
   dir.presim = true;
   if (mode === 'demo') { aiInitial(); game.p0 = towerPower(); startWave(); ai.t = 2; for (let i = 0; i < 270; i++) step(1 / 30); }
   dir.presim = false; dir.shot = null; dir.trans = null; dir.since = 0; dir.cue = null; dir.shake = 0; dir.hotTimer = 0;
@@ -3013,7 +3017,7 @@ function renderCodex() {
       if (ty === 'frost') extra.push(d.slow[0] === d.slow[2] ? `${T('stSlow')} ${Math.round(d.slow[0] * 100)}%` : `${T('stSlow')} ${Math.round(d.slow[0] * 100)}% → ${Math.round(d.slow[2] * 100)}%`, `${T('slowArea')} ${d.splash[0]} → ${d.splash[2]}`, T('max3'));
       if (ty === 'lightning') extra.push(`${T('stJumps')} ${d.chain[0]} → ${d.chain[2]}`);
       if (ty === 'cannon') extra.push(`${T('stCrit')} ${Math.round(d.crit[0] * 100)}% → ${Math.round(d.crit[2] * 100)}%`, T('critX2'));
-      if (ty === 'sniper') extra.push(T('bossOnly'));
+      if (ty === 'sniper') extra.push(T('bossOnly'), T('sniperFrom'));
       if (ty === 'flame') extra.push(`${T('stBurn')} ${T('burnFmt', { d: d.burn[0], s: d.burnT })} → ${T('burnFmt', { d: d.burn[2], s: d.burnT })}`);
       html += cxCard(img(ty + '1'), TNAME[ty], c.tags, c.desc, [
         [T('bDps'), T('l3', { a: Math.round(d1), b: Math.round(d3) }), d1 / mDps, d3 / mDps, BC.dps],
