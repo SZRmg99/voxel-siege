@@ -88,6 +88,10 @@ A voxel-style 3D tower defence game built with Three.js. The whole game is a sin
 
 版本號用 **v1.1、v1.2、v1.3…** 依序標記（最新的在最上面）。GitHub 上的 tag 也是同樣的名字。v1.2～v1.4 是建立這個 repo 之前的版本，所以沒有對應的 commit。
 
+### v1.23
+- **修正：同一個瀏覽器切換 Google 帳號時，新帳號會繼承上一個帳號的紀錄**。現在每個帳號的紀錄分開存：登入時只看得到、也只會上傳「這個帳號自己」的成績；沒登入時玩的紀錄只留在這台裝置，不會被算進任何帳號
+- 主選單的 YouTube 連結改成「YouTube - 白玖路」
+
 ### v1.22
 - 主選單下方加上作者連結：YouTube、GitHub、Instagram（@szr._.yt），點了會開新分頁
 
