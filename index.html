@@ -955,7 +955,7 @@ const EDEF = {
   flyer: { hp: 70, speed: 2.35, reward: 15, dmg: 3, fly: true, barW: 0.65, bits: 16 },
   boss: { hp: 1200, speed: 0.85, reward: 150, dmg: 18, fly: false, barW: 2.0, bits: 90, big: true },
   bull: { hp: 1800, speed: 1.15, reward: 200, dmg: 20, fly: false, barW: 2.2, bits: 90, big: true, immune: true },
-  witch: { hp: 750, speed: 1.5, reward: 70, armor: 0.2, dmg: 8, fly: false, barW: 0.8, bits: 26 },
+  witch: { hp: 450, speed: 1.5, reward: 70, armor: 0.2, dmg: 8, fly: false, barW: 0.8, bits: 26 },
   skeleton: { hp: 50, speed: 1.5, reward: 0, dmg: 1, fly: false, barW: 0.45, bits: 10 },
   // Hell Dragon (stage 1-2, wave 20): flying boss that burns down upgraded towers it passes
   dragon: { hp: 2600, speed: 0.9, reward: 300, dmg: 30, fly: true, barW: 2.6, bits: 120, big: true, immuneTo: ['meteor'] },
@@ -1404,7 +1404,7 @@ function updateEnemies(dt) {
     if (e.type === 'bull' && e.s > 1) { e.smashT -= dt; if (e.smashT <= 0 && bullSmash(e)) e.smashT = BULL_CD; }
     if (e.frozenT > 0) { e.frozenT -= dt; sp = 0; if (rand() < dt * 8) glow.spawn(e.x + rnd(-.3, .3), e.y + e.cy * rnd(0.3, 1.6), e.z + rnd(-.3, .3), 0, 0.2, 0, 0.5, 0.07, 0.02, ICE0, ICE1); }
     e.s += sp * dt;
-    if (e.s >= world.endS) { e.alive = false; removeEnemyVis(e); if (e.type === 'boss' || e.type === 'dragon') game.lordLeaks++; castleHit(e.d.dmg); onEnemyGone(e); continue; }
+    if (e.s >= world.endS) { e.alive = false; removeEnemyVis(e); if (e.type === 'boss' || e.type === 'dragon') game.lordLeaks++; castleHit(e.d.dmg, e.type !== 'skeleton'); onEnemyGone(e); continue; }
     placeEnemy(e, dt);
     e.phase += dt * sp * e.vis.rig.freq; animEnemy(e);
     if (e.burnT > 0) {
@@ -1610,9 +1610,9 @@ function updateProjectiles(dt) {
 }
 
 // ================= CASTLE =================
-function castleHit(dmg) {
+function castleHit(dmg, counts = true) {   // counts = false: still hurts, but isn't counted as a hit for the stars
   if (game.state !== 'play') return;
-  const prevHP = game.castleHP; game.castleHP = Math.max(0, game.castleHP - dmg); if (game.mode === 'play') game.castleHits++;
+  const prevHP = game.castleHP; game.castleHP = Math.max(0, game.castleHP - dmg); if (game.mode === 'play' && counts) game.castleHits++;
   if (game.mode === 'play') for (const th of [75, 50, 25]) if (prevHP > th && game.castleHP <= th && game.castleHP > 0) toast(T('castleAt', { p: th }), 'warn');
   if (game.mode === 'demo') { game.mult *= game.plan === 'win' ? (1 - dmg * 0.008) : (1 - dmg * 0.002); game.depth += (1.1 - game.depth) * 0.12; }
   dir.lastCastleHit = game.time; sfx('castleHit');
@@ -2172,7 +2172,7 @@ function callWave() {
 // ================= LANGUAGES (English / 繁體中文) =================
 const I18N = {
   en: {
-    logoA: 'VOXEL', logoB: 'DEFENSE', stage: 'Stage', chapters: 'Chapters', chapterN: 'Chapter {n}', stagesN: '{n} stages', ssNoteC: 'Pick a chapter. Stars are for the difficulty selected on the main menu.', ssNoteS: 'Pick a stage to play.', 'st_1-1': 'Grassland castle · 20 waves', 'st_1-2': 'Scorched land · Hell Dragon', soon: 'Coming soon...', sStage: 'Stage', sHits: 'Castle hits', bestStars: 'Best stars on this difficulty', star1: 'Clear the stage', star2: 'Defeat every Iron Warlord (the Bull Demon King doesn’t count)', star3: 'Castle hit no more than 2 times and above 90 HP', star3x: 'hit {n} times · {hp} HP',
+    logoA: 'VOXEL', logoB: 'DEFENSE', stage: 'Stage', chapters: 'Chapters', chapterN: 'Chapter {n}', stagesN: '{n} stages', ssNoteC: 'Pick a chapter. Stars are for the difficulty selected on the main menu.', ssNoteS: 'Pick a stage to play.', 'st_1-1': 'Grassland castle · 20 waves', 'st_1-2': 'Scorched land · Hell Dragon', soon: 'Coming soon...', sStage: 'Stage', sHits: 'Castle hits', bestStars: 'Best stars on this difficulty', star1: 'Clear the stage', star2: 'Defeat every Iron Warlord (the Bull Demon King doesn’t count)', star3: 'Castle hit no more than 2 times (skeletons don’t count) and above 90 HP', star3x: 'hit {n} times · {hp} HP',
     how1: '<b>Build</b>Pick a tower below, tap a glowing tile by the road.',
     how2: '<b>Upgrade</b>Tap a tower to upgrade or sell. Towers hit the closest enemy.',
     how3: '<b>Spells</b>Pick a spell, tap the map. Costs gold, then recharges.',
@@ -2214,7 +2214,7 @@ const I18N = {
       bull: { name: 'Bull Demon King', tags: [['Special boss', 'r'], ['Spell immune', 'p']], desc: 'Special boss of wave 10. Spells do nothing to him. When he walks past your towers he swings his club at one of them — at most once every 10 seconds, with a 70% chance to wreck it.', tip: 'Kill him fast — clear the small fry around him so towers aim at him. Wrecked tiles can be built on again.' },
       dragon: { name: 'Hell Dragon', tags: [['Boss', 'r'], ['Flying', 'p'], ['Burns towers', 'r'], ['Meteor immune', 'p']], desc: 'The final boss of stage 1-2, leading wave 20 with the Iron Warlords and Witches behind it. It flies, so cannons and flame towers can’t hit it, and Meteor does nothing to it. Every 7 seconds it spits a fireball that burns down one UPGRADED tower (level 2 or 3) it flies past.', tip: 'Sniper towers and arrows are your friends. Level-1 towers are safe from its fire.' },
       witch: { name: 'Witch', tags: [['Summoner', 'p'], ['Armor', 'b'], ['Aura', 'g']], desc: 'Three arrive on wave 15, one after another, and two more walk in with the Iron Warlords on the final wave. Every 5 seconds each one raises 5 skeletons. Magic shield: takes 20% less damage from everything except arrow towers. Green aura: towers she walks past attack 10% slower.', tip: 'Kill the witches first or the skeletons never stop. Arrow towers ignore her shield.' },
-      skeleton: { name: 'Skeleton', tags: [['Summoned', '']], desc: 'Raised by witches. Weak, walks at the witch’s pace, drops no gold and only does 1 damage to the castle.', tip: 'Splash towers like Cannon and Tesla clear them quickly.' },
+      skeleton: { name: 'Skeleton', tags: [['Summoned', '']], desc: 'Raised by witches. Weak, walks at the witch’s pace, drops no gold and only does 1 damage to the castle — and it doesn’t count as a castle hit for the 3-star goal.', tip: 'Splash towers like Cannon and Tesla clear them quickly.' },
       arrow: { tags: [['Hits flyers', 'p'], ['Cheap', 'g']], desc: 'Fires crossbow bolts quickly. Cheap, reliable and able to hit flying enemies. At level 3 it shoots two bolts at once.', tip: 'A great first tower.' },
       cannon: { tags: [['Splash', 'r'], ['Ground only', '']], desc: 'Lobs exploding cannonballs that hurt every enemy in the blast. Some shots are critical hits that deal double damage (5% chance at level 1, 10% at level 2, 15% at level 3). Cannot hit flyers.', tip: 'Build it near a bend in the road, where enemies bunch up.' },
       frost: { tags: [['Area slow', 'b'], ['Hits flyers', 'p']], desc: 'Fires one ice shard at a time. When it hits, a burst of frost slows the target and the enemies closest to it by 30% — up to 3 at once. At level 3 the frost burst is much wider.', tip: 'Aim it where enemies bunch up, next to your strongest towers.' },
@@ -2228,7 +2228,7 @@ const I18N = {
     },
   },
   zh: {
-    logoA: '方塊', logoB: '塔防', stage: '關卡', chapters: '選擇章節', chapterN: '第{n}章', stagesN: '{n} 個關卡', ssNoteC: '先選章節。星數是主選單目前所選難度的成績。', ssNoteS: '選一個關卡開始。', 'st_1-1': '草原城堡 · 20 波', 'st_1-2': '焦土 · 地獄龍', soon: '敬請期待...', sStage: '關卡', sHits: '城堡被打到', bestStars: '這個難度的最佳星數', star1: '通關', star2: '打倒所有鋼鐵督軍（牛魔王不算）', star3: '城堡被打到不超過 2 次，而且血量高於 90', star3x: '被打到 {n} 次 · 剩 {hp} 血',
+    logoA: '方塊', logoB: '塔防', stage: '關卡', chapters: '選擇章節', chapterN: '第{n}章', stagesN: '{n} 個關卡', ssNoteC: '先選章節。星數是主選單目前所選難度的成績。', ssNoteS: '選一個關卡開始。', 'st_1-1': '草原城堡 · 20 波', 'st_1-2': '焦土 · 地獄龍', soon: '敬請期待...', sStage: '關卡', sHits: '城堡被打到', bestStars: '這個難度的最佳星數', star1: '通關', star2: '打倒所有鋼鐵督軍（牛魔王不算）', star3: '城堡被打到不超過 2 次（骷髏兵不算），而且血量高於 90', star3x: '被打到 {n} 次 · 剩 {hp} 血',
     how1: '<b>建造</b>選下方的塔，點路旁發光的格子。',
     how2: '<b>升級</b>點塔可升級或賣掉；塔會打最近的敵人。',
     how3: '<b>法術</b>選法術再點地圖；要花金幣，用完要冷卻。',
@@ -2270,7 +2270,7 @@ const I18N = {
       bull: { name: '牛魔王', tags: [['特殊首領', 'r'], ['免疫法術', 'p']], desc: '第 10 波的特殊首領。法術對牠無效。走過防禦塔旁邊時會揮鐵棍槌塔，最多每 10 秒一次，有 70% 機率把塔槌壞。', tip: '要盡快打倒牠，先清掉牠身邊的小怪，防禦塔才會打牠。被槌壞的格子可以重新蓋。' },
       dragon: { name: '地獄龍', tags: [['首領', 'r'], ['飛行', 'p'], ['燒毀防禦塔', 'r'], ['免疫隕石', 'p']], desc: '關卡 1-2 的最終首領，在第 20 波打頭陣，後面跟著鋼鐵督軍和女巫。會飛，所以加農砲和龍焰塔打不到，隕石對牠也沒有效果。每 7 秒會吐一顆火球，燒毀一座牠飛過、而且「升級過」（2 級或 3 級）的防禦塔。', tip: '狙擊塔和箭塔是對付牠的主力。1 級的塔不會被牠燒。' },
       witch: { name: '女巫', tags: [['召喚師', 'p'], ['護甲', 'b'], ['光環', 'g']], desc: '第 15 波會陸續出現 3 個，最後一波還會有 2 個跟鋼鐵督軍一起出現。每 5 秒，每個女巫都會召喚 5 隻骷髏兵。有魔法護盾：受到的傷害減少 20%，但箭塔不受影響。身邊有一圈綠色光環：她走過的防禦塔攻擊速度降低 10%。', tip: '一定要先打倒女巫，不然骷髏兵會一直冒出來。箭塔可以無視她的護盾。' },
-      skeleton: { name: '骷髏兵', tags: [['召喚物', '']], desc: '由女巫召喚。很脆弱，走速跟女巫一樣，不掉金幣，打到城堡只扣 1 血。', tip: '加農砲、特斯拉電塔這種範圍攻擊可以很快清掉。' },
+      skeleton: { name: '骷髏兵', tags: [['召喚物', '']], desc: '由女巫召喚。很脆弱，走速跟女巫一樣，不掉金幣，打到城堡只扣 1 血，而且不算在三星條件的「被打到次數」裡。', tip: '加農砲、特斯拉電塔這種範圍攻擊可以很快清掉。' },
       arrow: { tags: [['可打飛行', 'p'], ['便宜', 'g']], desc: '快速發射弩箭，便宜又可靠，也能打飛行敵人。3 級時一次射兩支箭。', tip: '很適合當第一座塔。' },
       cannon: { tags: [['範圍傷害', 'r'], ['只打地面', '']], desc: '發射會爆炸的砲彈，炸傷範圍內所有敵人。有機會打出「暴擊」，傷害變兩倍（1 級 5%、2 級 10%、3 級 15%）。打不到飛行敵人。', tip: '蓋在道路轉彎處，敵人會擠在一起。' },
       frost: { tags: [['範圍減速', 'b'], ['可打飛行', 'p']], desc: '一次發射一發冰晶，命中時炸出一圈寒氣，讓目標和最靠近它的敵人一起變慢 30%，一次最多 3 隻。升到 3 級時寒氣範圍會大很多。', tip: '放在敵人容易擠在一起的地方，旁邊搭配主力防禦塔。' },
